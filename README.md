@@ -31,7 +31,7 @@ App chạy ở `http://localhost:8766/` (khác cổng với English Garden nên 
 
 ## Lưu ý
 
-- **Giọng đọc** dùng giọng có sẵn của máy. Nhiều máy Windows chưa có giọng tiếng Nga/Nhật/Trung: vào *Settings → Time & language → Speech → Add voices* để cài. Tab Cài đặt trong app báo ngôn ngữ nào đang thiếu giọng.
+- **Giọng đọc** dùng giọng có sẵn của máy. Vào **Cài đặt › Giọng đọc › Kiểm tra toàn bộ** để app đọc thử từng giọng của 4 ngôn ngữ, đánh dấu giọng lỗi (câm, báo lỗi, đọc cụt, sai phương ngữ) và tự chọn giọng tốt nhất. Khi đang học mà giọng lỗi, app tự chuyển sang giọng kế tiếp. Nhiều máy Windows chưa có giọng tiếng Nga/Nhật/Trung: vào *Settings → Time & language → Speech → Add voices* để cài. Tab Cài đặt trong app báo ngôn ngữ nào đang thiếu giọng.
 - **Luyện nói** cần Chrome/Edge, cho phép micro và có mạng (nhận dạng giọng nói chạy trên máy chủ của Google/Microsoft). Mở bằng Cách 2 hoặc Cách 3 để nhận đúng ngôn ngữ đang học.
 - **Tiến độ** lưu trong trình duyệt, tách riêng theo từng cách mở. Chuyển máy: **Cài đặt → Sao chép mã sao lưu** rồi dán ở máy kia.
 - **Nội dung tiếng Nga, Nhật, Trung** nên được người bản ngữ rà lại trước khi mở rộng.

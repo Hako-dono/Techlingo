@@ -282,17 +282,91 @@ function streak(){
 }
 
 /* ===== Phát âm (giọng có sẵn trên máy) ===== */
-let VOICES=[];
-const loadVoices=()=>{try{VOICES=speechSynthesis.getVoices()}catch(e){VOICES=[]}};
-loadVoices();try{speechSynthesis.onvoiceschanged=()=>{loadVoices();if(view==='settings')render()}}catch(e){}
-const voicesFor=L=>VOICES.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(L));
-function speak(text,L=S.cur,slow=false){
-  try{
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);u.lang=LANGS[L].tts;
-    const vs=voicesFor(L);const v=vs.find(x=>x.name===S.voices[L])||vs.find(x=>/Google|Natural|Online/.test(x.name))||vs[0];
-    if(v)u.voice=v;u.rate=(S.rate||1)*(slow?.65:1);speechSynthesis.speak(u);
-  }catch(e){toast('Trình duyệt không phát được âm thanh')}
+let VOICES=[],curU=null; // giữ tham chiếu để Chrome không thu hồi utterance giữa chừng
+const loadVoices=()=>{try{VOICES=speechSynthesis.getVoices()||[]}catch(e){VOICES=[]}};
+loadVoices();try{speechSynthesis.onvoiceschanged=()=>{loadVoices();if(view==='settings'&&!vtRunning)render()}}catch(e){}
+const vLang=v=>String(v.lang||'').replace('_','-');
+const isCanto=v=>/(^|-)(hk|yue)|yue|cantonese|粤|粵/i.test(vLang(v)+' '+v.name);
+const voicesFor=L=>VOICES.filter(v=>{const lg=vLang(v).toLowerCase();return lg.startsWith(L)||(L==='zh'&&lg.startsWith('cmn'))||(L==='zh'&&lg.startsWith('yue'))});
+const vId=v=>v.voiceURI||v.name;
+function vRank(v,L){
+  const lg=vLang(v).toLowerCase(),want=LANGS[L].tts.toLowerCase();let s=0;
+  if(lg===want)s+=100;else if(lg.startsWith(L+'-'))s+=40;
+  if(L==='zh'&&isCanto(v))s-=300;              // Quảng Đông: đọc sai tiếng Phổ thông
+  if(L==='zh'&&/tw|hant/.test(lg))s-=30;        // Đài Loan: dùng được nhưng khác giọng chuẩn pinyin
+  if(/natural|neural|online|premium|enhanced/i.test(v.name))s+=20;
+  if(/google/i.test(v.name))s+=15;
+  const t=(S.vtest||{})[vId(v)];if(t)s+=t.ok?50:-500;
+  return s;
+}
+function rankedVoices(L){return voicesFor(L).slice().sort((a,b)=>vRank(b,L)-vRank(a,L))}
+function pickVoice(L){
+  if(!VOICES.length)loadVoices();
+  const vs=voicesFor(L);if(!vs.length)return null;
+  const mine=vs.find(v=>vId(v)===S.voices[L]||v.name===S.voices[L]);
+  if(mine&&!((S.vtest||{})[vId(mine)]?.ok===false))return mine;
+  const best=rankedVoices(L)[0];return (L==='zh'&&isCanto(best))?null:best;
+}
+function utter(text,L,voice,rate){
+  return new Promise(res=>{
+    let done=false,started=0;const t0=performance.now();
+    const fin=(ok,err)=>{if(done)return;done=true;clearTimeout(to);clearTimeout(st);res({ok,err,ms:Math.round(performance.now()-t0),dur:started?Math.round(performance.now()-started):0})};
+    let u;try{u=new SpeechSynthesisUtterance(text)}catch(e){return res({ok:false,err:'unsupported'})}
+    u.voice=voice;u.lang=vLang(voice)||LANGS[L].tts;u.rate=rate;
+    u.onstart=()=>{started=performance.now();clearTimeout(st)};
+    u.onend=()=>fin(true,started?'':'no-start');
+    u.onerror=e=>fin(false,e.error||'error');
+    const to=setTimeout(()=>{try{speechSynthesis.cancel()}catch(e){}fin(false,started?'timeout':'silent')},Math.max(8000,text.length*400));
+    const st=setTimeout(()=>{if(!started){try{speechSynthesis.cancel()}catch(e){}fin(false,'silent')}},4000); // không bắt đầu sau 4 giây = giọng câm
+    curU=u;
+    try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}
+    setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){fin(false,'unsupported')}},70); // Chrome nuốt câu nếu speak() ngay sau cancel()
+  });
+}
+const sessionBad=new Set();
+async function speak(text,L=S.cur,slow=false){
+  if(!('speechSynthesis' in window)){toast('Trình duyệt không hỗ trợ đọc');return{ok:false}}
+  let v=pickVoice(L);
+  if(!v){toast(`Máy chưa có giọng ${LANGS[L].name} phù hợp — xem Cài đặt › Kiểm tra giọng đọc`);return{ok:false,err:'no-voice'}}
+  if(sessionBad.has(vId(v)))v=rankedVoices(L).find(x=>!sessionBad.has(vId(x))&&!(L==='zh'&&isCanto(x)))||v;
+  const rate=(S.rate||1)*(slow?.65:1);
+  let r=await utter(text,L,v,rate);
+  if(!r.ok&&!/interrupted|canceled/.test(r.err)){ // giọng lỗi: thử giọng kế tiếp một lần
+    sessionBad.add(vId(v));
+    const alt=rankedVoices(L).find(x=>!sessionBad.has(vId(x))&&!(L==='zh'&&isCanto(x)));
+    if(alt){r=await utter(text,L,alt,rate);if(r.ok)toast(`Giọng “${v.name}” lỗi, đã dùng “${alt.name}”`)}
+    else toast(`Giọng ${LANGS[L].name} lỗi (${r.err}). Mở Cài đặt › Kiểm tra giọng đọc`);
+  }
+  return r;
+}
+
+/* ===== Kiểm tra toàn bộ giọng ===== */
+const VT_SAMPLE={en:'Please deploy the server today.',ru:'Пожалуйста, проверь сервер сегодня.',ja:'今日、サーバーを確認してください。',zh:'请今天检查一下服务器。'};
+let vtRunning=false,vtStop=false,vtRows=[];
+const VT_ERR={silent:'Không phát ra tiếng (không có sự kiện bắt đầu)',timeout:'Bắt đầu nhưng không kết thúc',
+  'no-start':'Kết thúc mà không bắt đầu đọc','too-short':'Kết thúc quá nhanh, gần như không đọc','synthesis-failed':'Bộ tổng hợp giọng báo lỗi',
+  'synthesis-unavailable':'Giọng không khả dụng','network':'Lỗi mạng (giọng online)','audio-busy':'Thiết bị âm thanh bận','language-unavailable':'Ngôn ngữ không khả dụng',
+  'voice-unavailable':'Giọng không khả dụng','not-allowed':'Trình duyệt chặn phát âm thanh','canto':'Giọng Quảng Đông — đọc sai tiếng Phổ thông','unsupported':'Trình duyệt không hỗ trợ'};
+async function runVoiceTest(langs,onRow){
+  vtRunning=true;vtStop=false;vtRows=[];S.vtest=S.vtest||{};
+  for(const L of langs){
+    const vs=rankedVoices(L);
+    if(!vs.length){vtRows.push({L,none:true});onRow();continue}
+    for(const v of vs){
+      if(vtStop)break;
+      const row={L,v,state:'run'};vtRows.push(row);onRow();
+      let r;
+      if(L==='zh'&&isCanto(v))r={ok:false,err:'canto',ms:0,dur:0};
+      else{r=await utter(VT_SAMPLE[L],L,v,1);if(r.ok&&r.err==='no-start')r.ok=false;if(r.ok&&r.dur&&r.dur<300){r.ok=false;r.err='too-short'}}
+      Object.assign(row,r,{state:'done'});
+      S.vtest[vId(v)]={ok:r.ok,err:r.err||'',at:Date.now()};save();onRow();
+      await new Promise(x=>setTimeout(x,250));
+    }
+    if(vtStop)break;
+    const cur=S.voices[L],curOk=cur&&S.vtest[cur]?.ok;
+    if(!curOk){const best=rankedVoices(L).find(v=>S.vtest[vId(v)]?.ok);if(best){S.voices[L]=vId(best);save()}}
+  }
+  vtRunning=false;onRow();
 }
 
 /* ===== Nhận giọng nói: SpeechRecognition (bản cài riêng) → dictation (trong Claude) ===== */
@@ -390,7 +464,7 @@ function buildSession(L){
   return{L,q,i:0,ok:0,bad:0,retried:new Set(),total:q.length};
 }
 function pickType(it,k,L){
-  const canListen=voicesFor(L).length>0;
+  const canListen=!!pickVoice(L);
   if(k==='test')return it.type==='w'?'mcMeaning':'order';
   if(k==='retry')return it.type==='w'?'mcTerm':'order';
   const pool=it.type==='w'?['mcMeaning','mcTerm','flash',...(canListen?['listen']:[])]:['order','mcMeaning','flash',...(canListen?['listen']:[])];
@@ -484,8 +558,7 @@ VIEWS.scenes=()=>{
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>speak(byId(L,b.dataset.s).t,L));
   app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{speakTarget=b.dataset.k;go('speak')});
   let stop=false;
-  const play=async rep=>{stop=false;for(const i of its){for(let r=0;r<rep;r++){if(stop)return;await new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(i.t);u.lang=LANGS[L].tts;const v=voicesFor(L).find(x=>x.name===S.voices[L])||voicesFor(L)[0];if(v)u.voice=v;u.rate=S.rate||1;u.onend=u.onerror=res;speechSynthesis.speak(u)}catch(e){res()}});
-    await new Promise(r=>setTimeout(r,rep>1?i.t.length*90+1200:500))}}};
+  const play=async rep=>{stop=false;for(const i of its){for(let r=0;r<rep;r++){if(stop)return;await speak(i.t,L);if(stop)return;await new Promise(r=>setTimeout(r,rep>1?i.t.length*90+1200:500))}}};
   $('all').onclick=()=>play(1);$('shadow').onclick=()=>play(2);$('stop').onclick=()=>{stop=true;try{speechSynthesis.cancel()}catch(e){}};
 };
 
@@ -606,8 +679,17 @@ VIEWS.settings=()=>{
     <label class="f" for="sK">Mục mới mỗi ngày</label><select id="sK">${[5,8,12,15,20].map(x=>`<option ${x===pr.newPerDay?'selected':''}>${x}</option>`).join('')}</select>
     <label class="f" for="sR">Tốc độ đọc: <span id="rv">${S.rate}</span></label><input id="sR" type="range" min=".6" max="1.3" step=".05" value="${S.rate}">
     <div class="row" style="margin-top:14px"><button class="pri" id="sSave">Lưu</button></div></div>
-   <div class="card"><h3>Giọng đọc</h3><p class="small mute">Dùng giọng có sẵn trên máy. Nếu một ngôn ngữ không có giọng, cài thêm gói giọng trong cài đặt ngôn ngữ của Windows/macOS/Android, hoặc dùng Chrome/Edge.</p>
-    ${COLS.map(L=>{const vs=voicesFor(L);return`<label class="f">${LANGS[L].name}</label>${vs.length?`<select data-v="${L}">${vs.map(v=>`<option ${v.name===S.voices[L]?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:`<p class="small" style="color:var(--bad)">Máy chưa có giọng ${LANGS[L].tts}</p>`}`}).join('')}</div>
+   <div class="card" style="grid-column:1/-1"><h3>Giọng đọc</h3><p class="small mute">Dùng giọng có sẵn trên máy. Bấm <b>Kiểm tra toàn bộ</b>: app đọc thử từng giọng của 4 ngôn ngữ, đo xem có phát ra tiếng không, đánh dấu giọng lỗi và tự chọn giọng tốt nhất. Giọng chạy được nhưng nghe sai thì bấm “Nghe sai”.</p>
+    <div class="row" style="margin:10px 0"><button class="pri" id="vtAll">Kiểm tra toàn bộ</button><button id="vtStop">Dừng</button><span class="small mute" id="vtSum"></span></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:0">${COLS.map(L=>{const vs=rankedVoices(L),cur=pickVoice(L);return`<div><label class="f" for="v_${L}">${LANGS[L].name} <span class="mute small">(${LANGS[L].tts})</span></label>${vs.length?`<select id="v_${L}" data-v="${L}">${vs.map(v=>{const t=(S.vtest||{})[vId(v)];return`<option value="${esc(vId(v))}" ${cur&&vId(v)===vId(cur)?'selected':''}>${t?(t.ok?'✓ ':'✗ '):''}${esc(v.name)} · ${esc(vLang(v))}${L==='zh'&&isCanto(v)?' · Quảng Đông':''}</option>`}).join('')}</select><button data-try="${L}" style="margin-top:6px">Nghe thử</button>`:`<p class="small" style="color:var(--bad)">Máy chưa có giọng ${LANGS[L].tts}.</p>`}</div>`}).join('')}</div>
+    <div id="vtOut" style="margin-top:14px"></div>
+    <details style="margin-top:12px"><summary>Cách cài thêm giọng khi máy thiếu hoặc giọng lỗi</summary><ul class="small">
+     <li><b>Windows 10/11:</b> Settings › Time &amp; language › Speech › Add voices → thêm English (United States), Русский, 日本語, 中文(简体). Khởi động lại trình duyệt.</li>
+     <li><b>Edge:</b> có sẵn giọng “Online (Natural)” cho cả 4 ngôn ngữ, chất lượng tốt nhất nhưng cần mạng.</li>
+     <li><b>Chrome:</b> giọng “Google …” cần mạng; mất mạng sẽ im lặng — app tự chuyển sang giọng máy.</li>
+     <li><b>macOS / iPhone:</b> Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói → tải giọng Enhanced/Premium cho từng ngôn ngữ.</li>
+     <li><b>Android:</b> Cài đặt › Hệ thống › Ngôn ngữ › Chuyển văn bản thành giọng nói › Google › Cài đặt dữ liệu giọng nói.</li>
+     <li><b>Tiếng Trung:</b> chọn giọng zh-CN (Phổ thông). Giọng zh-HK là tiếng Quảng Đông, đọc sai pinyin — app tự loại.</li></ul></details></div>
    <div class="card"><h3>Sao lưu & khôi phục</h3><p class="small mute">Tiến độ nằm trong trình duyệt này. Sao chép mã để chuyển sang máy khác.</p>
     <div class="row"><button id="cp">Sao chép mã sao lưu</button></div>
     <label class="f" for="imp">Dán mã để khôi phục</label><textarea id="imp" rows="3"></textarea><div class="row" style="margin-top:8px"><button id="doImp">Khôi phục</button></div>
@@ -615,7 +697,24 @@ VIEWS.settings=()=>{
   $('sR').oninput=e=>$('rv').textContent=e.target.value;
   $('sSave').onclick=()=>{const langs=[...app.querySelectorAll('.chk input:checked')].map(x=>x.value);if(!langs.length){toast('Chọn ít nhất một ngôn ngữ');return}
     pr.name=$('sN').value.trim()||pr.name;pr.langs=langs;pr.newPerDay=+$('sK').value;S.rate=+$('sR').value;if(!langs.includes(S.cur))S.cur=langs[0];save();toast('Đã lưu');render()};
-  app.querySelectorAll('[data-v]').forEach(s=>s.onchange=()=>{S.voices[s.dataset.v]=s.value;save();speak(ITEMS[s.dataset.v][0].t,s.dataset.v)});
+  app.querySelectorAll('[data-v]').forEach(s=>s.onchange=()=>{S.voices[s.dataset.v]=s.value;save();speak(VT_SAMPLE[s.dataset.v],s.dataset.v)});
+  app.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>speak(VT_SAMPLE[b.dataset.try],b.dataset.try));
+  const drawVT=()=>{
+    const out=$('vtOut');if(!out)return;
+    const ok=vtRows.filter(r=>r.state==='done'&&r.ok).length,bad=vtRows.filter(r=>r.state==='done'&&!r.ok).length;
+    $('vtSum').textContent=vtRows.length?`${vtRunning?'Đang chạy… ':''}${ok} giọng tốt · ${bad} giọng lỗi`:'';
+    out.innerHTML=vtRows.length?`<table class="stack" style="width:100%;border-collapse:collapse"><thead><tr><th align="left">Ngôn ngữ</th><th align="left">Giọng</th><th align="left">Kết quả</th><th></th></tr></thead><tbody>${vtRows.map((r,i)=>r.none?
+      `<tr><td>${LANGS[r.L].name}</td><td>—</td><td style="color:var(--bad)">Máy không có giọng ${LANGS[r.L].tts}</td><td></td></tr>`:
+      `<tr style="border-top:1px solid var(--line)"><td>${LANGS[r.L].name}</td><td>${esc(r.v.name)} <span class="mute small">${esc(vLang(r.v))}${r.v.localService===false?' · online':''}</span></td>
+       <td>${r.state==='run'?'Đang đọc…':r.ok?`<span style="color:var(--ok)">Tốt</span> <span class="mute small">${(r.dur/1000).toFixed(1)} giây</span>`:`<span style="color:var(--bad)">Lỗi</span> <span class="small">${esc(VT_ERR[r.err]||r.err)}</span>`}</td>
+       <td>${r.state==='done'?`<div class="row"><button data-p="${i}">Nghe</button>${r.ok?`<button data-use="${i}">Dùng</button><button data-bad="${i}">Nghe sai</button>`:''}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'';
+    out.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const r=vtRows[+b.dataset.p];utter(VT_SAMPLE[r.L],r.L,r.v,S.rate||1)});
+    out.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const r=vtRows[+b.dataset.use];S.voices[r.L]=vId(r.v);save();toast(`${LANGS[r.L].name}: dùng ${r.v.name}`);const sel=$('v_'+r.L);if(sel)sel.value=vId(r.v)});
+    out.querySelectorAll('[data-bad]').forEach(b=>b.onclick=()=>{const r=vtRows[+b.dataset.bad];r.ok=false;r.err='Người dùng đánh dấu nghe sai';S.vtest[vId(r.v)]={ok:false,err:r.err,at:Date.now()};if(S.voices[r.L]===vId(r.v))delete S.voices[r.L];save();drawVT()});
+  };
+  drawVT();
+  $('vtAll').onclick=()=>{if(vtRunning)return;loadVoices();runVoiceTest(COLS,drawVT).then(()=>{toast('Đã kiểm tra xong, giọng tốt nhất đã được chọn');render()})};
+  $('vtStop').onclick=()=>{vtStop=true;try{speechSynthesis.cancel()}catch(e){}};
   $('cp').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(code);toast('Đã sao chép')}catch(e){$('imp').value=code;$('imp').select();toast('Không sao chép tự động được — mã đã hiện trong ô, hãy tự sao chép')}};
   $('doImp').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));if(!o.prog)throw 0;S=Object.assign(fresh(),o);save();toast('Đã khôi phục');render()}catch(e){toast('Mã không hợp lệ')}};
   $('rst').onclick=()=>{const d=$('dlg');d.oncancel=null;d.innerHTML=`<h2>Xoá tiến độ ${LANGS[S.cur].name}?</h2><p>Mọi thẻ đã học và lịch ôn của ngôn ngữ này sẽ mất, không hoàn tác được.</p><div class="row"><button class="pri" id="y">Xoá</button><button id="n">Huỷ</button></div>`;d.showModal();
