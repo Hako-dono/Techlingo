@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TechLingo</title>
-<meta name="claude:search" content="TechLingo is a language-learning web app for working professionals in tech, covering English, Russian, Japanese and Chinese with IT vocabulary and workplace phrases. Learners pick a language, review cards on a spaced-repetition schedule, order sentence tiles, practise speaking, study the script and role-play a work conversation with an AI colleague. Deep navy interface with sky-blue and pink accents, like a flashcard app such as Anki or Duolingo for developers.">
+<meta name="claude:search" content="TechLingo is a language-learning web app for working professionals in tech, covering English, Russian, Japanese and Chinese with IT vocabulary, workplace phrases and everyday topics such as off-road driving, camping and daily conversation. Learners pick a language, review cards on a spaced-repetition schedule, order sentence tiles, practise speaking, study the script and role-play a work conversation with an AI colleague. Deep navy interface with sky-blue and pink accents, like a flashcard app such as Anki or Duolingo for developers.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a2540">
 <link rel="icon" href="icons/icon-192.png">
@@ -153,7 +153,34 @@ const TOPICS=[
   ['quản lý','manager','/ˈmænɪdʒə/','руководитель','rukovodítel’','マネージャー','manējā','经理','jīnglǐ'],
   ['kinh nghiệm','experience','/ɪkˈspɪəriəns/','опыт','ópyt','経験','けいけん · keiken','经验','jīngyàn'],
   ['nghỉ phép','annual leave','/ˈænjuəl liːv/','отпуск','ótpusk','休暇','きゅうか · kyūka','休假','xiūjià'],
-  ['đánh giá hiệu suất','performance review','/pəˈfɔːməns rɪˈvjuː/','оценка эффективности','otsénka effektívnosti','人事評価','じんじひょうか · jinji hyōka','绩效考核','jìxiào kǎohé']]}
+  ['đánh giá hiệu suất','performance review','/pəˈfɔːməns rɪˈvjuː/','оценка эффективности','otsénka effektívnosti','人事評価','じんじひょうか · jinji hyōka','绩效考核','jìxiào kǎohé']]},
+ {id:'car',name:'Xe cộ & offroad',rows:[
+  ['xe địa hình','off-road vehicle','/ˌɒfˈrəʊd ˈviːəkl/','внедорожник','vnedorózhnik','オフロード車','オフロードしゃ · ofurōdo-sha','越野车','yuèyěchē'],
+  ['lốp xe','tyre','/ˈtaɪə/','шина','shína','タイヤ','taiya','轮胎','lúntāi'],
+  ['động cơ','engine','/ˈendʒɪn/','двигатель','dvígatel’','エンジン','enjin','发动机','fādòngjī'],
+  ['dẫn động bốn bánh','four-wheel drive','/ˌfɔː wiːl ˈdraɪv/','полный привод','pólnyy privód','四輪駆動','よんりんくどう · yonrin kudō','四驱','sìqū'],
+  ['bùn','mud','/mʌd/','грязь','gryaz’','泥','どろ · doro','泥','ní'],
+  ['con dốc','slope','/sləʊp/','склон','sklon','坂','さか · saka','坡','pō'],
+  ['tời kéo','winch','/wɪntʃ/','лебёдка','lebyódka','ウインチ','uinchi','绞盘','jiǎopán'],
+  ['nhiên liệu','fuel','/ˈfjuːəl/','топливо','tóplivo','燃料','ねんりょう · nenryō','燃油','rányóu']]},
+ {id:'trip',name:'Du lịch dã ngoại',rows:[
+  ['lều','tent','/tent/','палатка','palátka','テント','tento','帐篷','zhàngpeng'],
+  ['ba lô','backpack','/ˈbækpæk/','рюкзак','ryukzák','リュック','ryukku','背包','bēibāo'],
+  ['bản đồ','map','/mæp/','карта','kárta','地図','ちず · chizu','地图','dìtú'],
+  ['lửa trại','campfire','/ˈkæmpfaɪə/','костёр','kostyór','キャンプファイヤー','kyanpu faiyā','篝火','gōuhuǒ'],
+  ['núi','mountain','/ˈmaʊntɪn/','гора','gorá','山','やま · yama','山','shān'],
+  ['hồ','lake','/leɪk/','озеро','ózero','湖','みずうみ · mizuumi','湖','hú'],
+  ['đèn pin','torch','/tɔːtʃ/','фонарик','fonárik','懐中電灯','かいちゅうでんとう · kaichū dentō','手电筒','shǒudiàntǒng'],
+  ['thời tiết','weather','/ˈweðə/','погода','pogóda','天気','てんき · tenki','天气','tiānqì']]},
+ {id:'life',name:'Giao tiếp đời sống',rows:[
+  ['xin chào','hello','/həˈləʊ/','здравствуйте','zdrávstvuyte','こんにちは','konnichiwa','你好','nǐ hǎo'],
+  ['cảm ơn','thank you','/ˈθæŋk juː/','спасибо','spasíbo','ありがとう','arigatō','谢谢','xièxie'],
+  ['xin lỗi (gọi, hỏi nhờ)','excuse me','/ɪkˈskjuːz miː/','извините','izviníte','すみません','sumimasen','不好意思','bù hǎoyìsi'],
+  ['bao nhiêu tiền','how much','/haʊ mʌtʃ/','сколько стоит','skól’ko stóit','いくら','ikura','多少钱','duōshao qián'],
+  ['nhà hàng','restaurant','/ˈrestrɒnt/','ресторан','restorán','レストラン','resutoran','餐厅','cāntīng'],
+  ['nước','water','/ˈwɔːtə/','вода','vodá','水','みず · mizu','水','shuǐ'],
+  ['nhà vệ sinh','toilet','/ˈtɔɪlət/','туалет','tualét','トイレ','toire','洗手间','xǐshǒujiān'],
+  ['bạn bè','friend','/frend/','друг','drug','友達','ともだち · tomodachi','朋友','péngyou']]}
 ];
 // [vi, en, ru, ruTr, ja, jaRomaji, zh, pinyin] — "|" tách cụm cho bài xếp câu
 const SCENES=[
@@ -181,7 +208,22 @@ const SCENES=[
   ['Tôi có 5 năm kinh nghiệm backend.','I|have|five|years|of|backend|experience.','У|меня|пять|лет|опыта|в|бэкенде.','U menyá pyat’ let ópyta v bekénde.','バックエンドの|経験が|五年|あります。','Bakkuendo no keiken ga gonen arimasu.','我|有|五年的|后端|经验。','Wǒ yǒu wǔ nián de hòuduān jīngyàn.'],
   ['Điểm mạnh của tôi là giải quyết vấn đề.','My|strength|is|problem|solving.','Моя|сильная|сторона —|решение|проблем.','Moyá síl’naya storoná — reshénie problém.','私の|強みは|問題解決力|です。','Watashi no tsuyomi wa mondai kaiketsu-ryoku desu.','我的|优势|是|解决问题的|能力。','Wǒ de yōushì shì jiějué wèntí de nénglì.'],
   ['Đội của anh/chị dùng công nghệ gì?','What|tech|stack|does|your|team|use?','Какой|стек|использует|ваша|команда?','Kakóy stek ispól’zuyet vásha kománda?','チームでは|どんな|技術を|使って|いますか。','Chīmu de wa donna gijutsu o tsukatte imasu ka.','你们|团队|用|什么|技术栈？','Nǐmen tuánduì yòng shénme jìshù zhàn?'],
-  ['Khi nào tôi có thể biết kết quả?','When|can|I|expect|to|hear|back?','Когда|я|смогу|узнать|результат?','Kogdá ya smogú uznát’ rezul’tát?','結果は|いつ頃|わかりますか。','Kekka wa itsugoro wakarimasu ka.','我|什么时候|能|知道|结果？','Wǒ shénme shíhou néng zhīdào jiéguǒ?']]}
+  ['Khi nào tôi có thể biết kết quả?','When|can|I|expect|to|hear|back?','Когда|я|смогу|узнать|результат?','Kogdá ya smogú uznát’ rezul’tát?','結果は|いつ頃|わかりますか。','Kekka wa itsugoro wakarimasu ka.','我|什么时候|能|知道|结果？','Wǒ shénme shíhou néng zhīdào jiéguǒ?']]},
+ {id:'offroad',name:'Chuyến offroad',after:'car',rows:[
+  ['Đường phía trước rất lầy.','The|road|ahead|is|very|muddy.','Дорога|впереди|очень|грязная.','Doróga vperedí óchen’ gryáznaya.','この先の|道は|すごく|ぬかるんでいます。','Kono saki no michi wa sugoku nukarunde imasu.','前面的|路|很|泥泞。','Qiánmiàn de lù hěn nínìng.'],
+  ['Chuyển sang chế độ bốn bánh đi.','Switch|to|four-wheel|drive.','Включи|полный|привод.','Vklyuchí pólnyy privód.','四輪駆動に|切り替えて|ください。','Yonrin kudō ni kirikaete kudasai.','请|切换到|四驱|模式。','Qǐng qiēhuàn dào sìqū móshì.'],
+  ['Xe bị sa lầy rồi, cần dùng tời.','The|car|is|stuck,|we|need|the|winch.','Машина|застряла,|нужна|лебёдка.','Mashína zastryála, nuzhná lebyódka.','車が|はまりました。|ウインチが|必要です。','Kuruma ga hamarimashita. Uinchi ga hitsuyō desu.','车|陷住了，|需要|用|绞盘。','Chē xiàn zhù le, xūyào yòng jiǎopán.'],
+  ['Kiểm tra áp suất lốp trước khi đi.','Check|the|tyre|pressure|before|we|go.','Проверь|давление|в|шинах|перед|выездом.','Provér’ davlénie v shínakh péred výezdom.','出発前に|タイヤの|空気圧を|確認して|ください。','Shuppatsu mae ni taiya no kūkiatsu o kakunin shite kudasai.','出发前|检查|一下|胎压。','Chūfā qián jiǎnchá yíxià tāiyā.']]},
+ {id:'camping',name:'Cắm trại',after:'trip',rows:[
+  ['Mình dựng lều gần hồ nhé.','Let’s|pitch|the|tent|near|the|lake.','Давай|поставим|палатку|у|озера.','Daváy postávim palátku u ózera.','湖の|近くに|テントを|張りましょう。','Mizuumi no chikaku ni tento o harimashō.','我们|在|湖边|搭|帐篷|吧。','Wǒmen zài húbiān dā zhàngpeng ba.'],
+  ['Ngày mai trời có mưa không?','Will|it|rain|tomorrow?','Завтра|будет|дождь?','Závtra búdet dozhd’?','明日は|雨が|降りますか。','Ashita wa ame ga furimasu ka.','明天|会|下雨|吗？','Míngtiān huì xià yǔ ma?'],
+  ['Đường lên núi đi lối nào?','Which|way|is|the|trail|up|the|mountain?','Как|пройти|на|гору?','Kak proytí na góru?','山への|道は|どちらですか。','Yama e no michi wa dochira desu ka.','上山的|路|怎么|走？','Shàng shān de lù zěnme zǒu?'],
+  ['Nhớ mang theo đèn pin.','Don’t|forget|the|torch.','Не|забудь|фонарик.','Ne zabúd’ fonárik.','懐中電灯を|忘れないで|ください。','Kaichū dentō o wasurenaide kudasai.','别|忘了|带|手电筒。','Bié wàng le dài shǒudiàntǒng.']]},
+ {id:'daily',name:'Đời sống hằng ngày',after:'life',rows:[
+  ['Cho tôi xem thực đơn.','Can|I|see|the|menu,|please?','Можно|меню,|пожалуйста?','Mózhno menyú, pozháluysta?','メニューを|見せて|ください。','Menyū o misete kudasai.','请|给我|看看|菜单。','Qǐng gěi wǒ kànkan càidān.'],
+  ['Cái này bao nhiêu tiền?','How|much|is|this?','Сколько|это|стоит?','Skól’ko éto stóit?','これは|いくら|ですか。','Kore wa ikura desu ka.','这个|多少钱？','Zhège duōshao qián?'],
+  ['Nhà vệ sinh ở đâu ạ?','Where|is|the|toilet?','Где|туалет?','Gde tualét?','トイレは|どこ|ですか。','Toire wa doko desu ka.','洗手间|在|哪儿？','Xǐshǒujiān zài nǎr?'],
+  ['Rất vui được làm quen.','Nice|to|meet|you.','Очень|приятно|познакомиться.','Óchen’ priyátno poznakómit’sya.','はじめまして。|どうぞ|よろしく。','Hajimemashite. Dōzo yoroshiku.','很|高兴|认识|你。','Hěn gāoxìng rènshi nǐ.']]}
 ];
 
 /* ===== Xây kho mục học theo ngôn ngữ ===== */
@@ -330,7 +372,7 @@ VIEWS.home=()=>{
     <div><b>${streak()}</b><span>Chuỗi ngày học</span></div>
     <div style="grid-column:1/-1"><span>Mục tiêu mục mới hôm nay: ${st.todayNew}/${goal}</span><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,st.todayNew/goal*100)}%"></i></div></div>
    </div></section>
-   <h2 style="margin-top:28px">Lộ trình</h2><p class="mute">Từ vựng theo chủ đề xen kẽ với mẫu câu dùng ngay trong công việc.</p>
+   <h2 style="margin-top:28px">Lộ trình</h2><p class="mute">Từ vựng theo chủ đề xen kẽ với mẫu câu: công việc trước, đời sống và dã ngoại sau.</p>
    <div class="grid">${groups.map(g=>{const its=ITEMS[L].filter(i=>i.group===g.id),n=its.filter(i=>P(L).cards[i.id]).length;
      return`<div class="card"><p class="mute small">${g.kind}</p><h3>${g.name}</h3><div class="bar"><i style="width:${n/its.length*100}%"></i></div><p class="small mute">${n}/${its.length}</p></div>`}).join('')}</div>`;
   $('start').onclick=()=>{view='learn';sess=null;render()};
@@ -433,7 +475,7 @@ addEventListener('keydown',e=>{if(view!=='learn'||!keyH||e.target.matches('input
 let sceneSel='standup';
 VIEWS.scenes=()=>{
   const L=S.cur,lh=LANGS[L].html,sc=SCENES.find(x=>x.id===sceneSel),its=ITEMS[L].filter(i=>i.group===sc.id);
-  app.innerHTML=`<h1>Tình huống công việc</h1><p class="mute">Nghe cả đoạn, đọc đuổi theo (shadowing), rồi tự nói lại không nhìn chữ.</p>
+  app.innerHTML=`<h1>Tình huống</h1><p class="mute">Nghe cả đoạn, đọc đuổi theo (shadowing), rồi tự nói lại không nhìn chữ.</p>
    <div class="row" style="margin:12px 0">${SCENES.map(x=>`<button data-sc="${x.id}" ${x.id===sceneSel?'class="pri"':''}>${x.name}</button>`).join('')}</div>
    <div class="row" style="margin-bottom:12px"><button id="all">Nghe cả đoạn</button><button id="shadow">Shadowing: mỗi câu 2 lần</button><button id="stop" class="ghost">Dừng</button></div>
    <div class="lst">${its.map(i=>`<div class="item"><div><div class="t" lang="${lh}"><span class="dot ${status(L,i.id)}"></span>${esc(i.t)}</div>${i.r?`<div class="mute small">${esc(i.r)}</div>`:''}<div class="small">${esc(i.vi)}</div></div>
@@ -481,10 +523,10 @@ VIEWS.speak=()=>{
 /* ===== Hội thoại AI (Claude đóng vai đồng nghiệp) ===== */
 let aiLog=[],aiScene='standup',sampler=null,aiBusy=false;
 try{window.claude?.use?.('sample').then(s=>{sampler=s;if(view==='ai')render()}).catch(()=>{})}catch(e){}
-const ROLES={standup:'a scrum master running the daily standup',review:'a senior engineer reviewing the learner’s pull request',mail:'a colleague chatting on Slack about scheduling and documents',incident:'an on-call SRE handling a production outage with the learner',interview:'an interviewer for a software engineering role'};
+const ROLES={standup:'a scrum master running the daily standup at a tech company',review:'a senior engineer at a tech company reviewing the learner’s pull request',mail:'a colleague at a tech company chatting on Slack about scheduling and documents',incident:'an on-call SRE at a tech company handling a production outage with the learner',interview:'an interviewer for a software engineering role',offroad:'a fellow driver on a 4x4 off-road trip (mud, slopes, tyres, winch, fuel)',camping:'a friend on a camping trip in the mountains (tent, campfire, weather, trail)',daily:'a friendly local the learner meets in daily life (restaurant, shop, directions, small talk)'};
 VIEWS.ai=()=>{
   const L=S.cur,lh=LANGS[L].html;
-  app.innerHTML=`<h1>Hội thoại với AI</h1><p class="mute">Claude đóng vai đồng nghiệp nói ${LANGS[L].name}, trả lời ngắn, kèm phiên âm, nghĩa tiếng Việt và sửa câu của bạn.</p>
+  app.innerHTML=`<h1>Hội thoại với AI</h1><p class="mute">Claude nhập vai người đối thoại nói ${LANGS[L].name}, trả lời ngắn, kèm phiên âm, nghĩa tiếng Việt và sửa câu của bạn.</p>
    <div class="row" style="margin:12px 0">${SCENES.map(x=>`<button data-sc="${x.id}" ${x.id===aiScene?'class="pri"':''}>${x.name}</button>`).join('')}</div>
    ${sampler?'':`<div class="card"><p>Phần này cần chạy trong Claude (trang artifact) để gọi được AI. Ở bản cài riêng, có thể nối với API của Claude qua máy chủ riêng — xem ghi chú trong mã nguồn.</p></div>`}
    <div class="chat" id="chat"></div>
@@ -498,7 +540,7 @@ VIEWS.ai=()=>{
   const ask=async(userText)=>{
     if(aiBusy)return;aiBusy=true;
     if(userText)aiLog.push({role:'user',content:userText});drawChat();
-    const sys=`You are role-playing ${ROLES[aiScene]} in a tech company. The learner is a Vietnamese ${S.profile.role} learning ${LANGS[L].name} (${L}). Speak ONLY ${LANGS[L].name} in "reply", 1–2 short sentences at beginner-to-intermediate level, workplace-natural, and end with a question or prompt so the learner must answer. "reading": ${L==='en'?'empty string':L==='ru'?'Latin transliteration':L==='ja'?'romaji':'pinyin with tone marks'} of reply. "vi": Vietnamese translation of reply. "feedback": in Vietnamese, one or two sentences correcting the learner's last message (grammar, word choice, politeness) and giving the corrected version in ${LANGS[L].name}; empty if there is no learner message yet or it was correct. If the learner wrote Vietnamese, give them the ${LANGS[L].name} way to say it in feedback.
+    const sys=`You are role-playing ${ROLES[aiScene]}. The learner is a Vietnamese ${S.profile.role} learning ${LANGS[L].name} (${L}). Speak ONLY ${LANGS[L].name} in "reply", 1–2 short sentences at beginner-to-intermediate level, workplace-natural, and end with a question or prompt so the learner must answer. "reading": ${L==='en'?'empty string':L==='ru'?'Latin transliteration':L==='ja'?'romaji':'pinyin with tone marks'} of reply. "vi": Vietnamese translation of reply. "feedback": in Vietnamese, one or two sentences correcting the learner's last message (grammar, word choice, politeness) and giving the corrected version in ${LANGS[L].name}; empty if there is no learner message yet or it was correct. If the learner wrote Vietnamese, give them the ${LANGS[L].name} way to say it in feedback.
 Return JSON only: {"reply":"","reading":"","vi":"","feedback":""}`;
     const transcript=aiLog.map(m=>m.role==='user'?`Learner: ${m.content}`:`You: ${m.data.reply}`).join('\n')||'(Conversation not started. Open the scene with your first line.)';
     try{

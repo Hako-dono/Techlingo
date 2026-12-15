@@ -1,15 +1,17 @@
 # TechLingo – Ngoại ngữ cho dân công nghệ
 
-Web app học ngoại ngữ cho người đi làm trong lĩnh vực công nghệ. Học **tiếng Anh, tiếng Nga, tiếng Nhật, tiếng Trung** qua từ vựng IT và mẫu câu dùng ngay trong công việc. Tiến độ tính riêng cho từng ngôn ngữ.
+Web app học ngoại ngữ cho người đi làm trong lĩnh vực công nghệ. Học **tiếng Anh, tiếng Nga, tiếng Nhật, tiếng Trung** qua từ vựng IT, mẫu câu dùng ngay trong công việc, và các chủ đề đời sống: xe offroad, dã ngoại, giao tiếp hằng ngày. Tiến độ tính riêng cho từng ngôn ngữ.
 
 ## Tính năng
 
 - **Học hôm nay**: hàng đợi gồm mục đến hạn ôn và mục mới theo mục tiêu mỗi ngày. Lịch ôn theo thuật toán SM-2 rút gọn (Quên / Khó / Ổn / Dễ).
 - **5 dạng bài**: chọn nghĩa, chọn cách nói, nghe rồi chọn, thẻ tự đánh giá, xếp cụm thành câu (chạy được cả với tiếng Nhật/Trung không có khoảng trắng).
-- **Nội dung**: 40 từ IT × 5 chủ đề (Nền tảng IT, Lập trình, Họp & dự án, Cloud & bảo mật, Nhân sự & công sở) và 20 mẫu câu × 5 tình huống (Daily standup, Code review, Email & chat, Xử lý sự cố, Phỏng vấn). Mỗi mục có phiên âm: IPA, Latin hoá tiếng Nga có trọng âm, kana + romaji, pinyin có dấu thanh.
+- **Nội dung**: 64 từ vựng × 8 chủ đề và 32 mẫu câu × 8 tình huống.
+  - Công việc: Nền tảng IT, Lập trình, Họp & dự án, Cloud & bảo mật, Nhân sự & công sở · tình huống Daily standup, Code review, Email & chat, Xử lý sự cố, Phỏng vấn.
+  - Đời sống: Xe cộ & offroad, Du lịch dã ngoại, Giao tiếp đời sống · tình huống Chuyến offroad, Cắm trại, Đời sống hằng ngày. Mỗi mục có phiên âm: IPA, Latin hoá tiếng Nga có trọng âm, kana + romaji, pinyin có dấu thanh.
 - **Tình huống**: nghe cả đoạn, shadowing (mỗi câu đọc 2 lần, có khoảng dừng để nói theo).
 - **Luyện nói**: so khớp theo từ (EN, RU) hoặc theo chữ (JA, ZH), tô xanh/đỏ, chấm 1–3 sao.
-- **Hội thoại AI**: Claude đóng vai đồng nghiệp, trả lời kèm phiên âm, nghĩa tiếng Việt và sửa câu của người học. *Chỉ chạy khi mở trong Claude (artifact).*
+- **Hội thoại AI**: Claude nhập vai đồng nghiệp, bạn đi offroad, bạn cắm trại hoặc người bản xứ, trả lời kèm phiên âm, nghĩa tiếng Việt và sửa câu của người học. *Chỉ chạy khi mở trong Claude (artifact).*
 - **Chữ viết**: katakana/hiragana, bảng chữ Kirin, 4 thanh điệu tiếng Trung, các âm tiếng Anh người Việt hay sai.
 - **Cài đặt**: chọn giọng đọc từng ngôn ngữ, tốc độ đọc, sao lưu / khôi phục bằng mã, xoá tiến độ theo ngôn ngữ.
 
