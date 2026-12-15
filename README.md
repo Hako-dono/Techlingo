@@ -8,7 +8,7 @@ Web app học ngoại ngữ cho người đi làm trong lĩnh vực công nghệ
 - **5 dạng bài**: chọn nghĩa, chọn cách nói, nghe rồi chọn, thẻ tự đánh giá, xếp cụm thành câu (chạy được cả với tiếng Nhật/Trung không có khoảng trắng).
 - **Nội dung**: 64 từ vựng × 8 chủ đề và 32 mẫu câu × 8 tình huống.
   - Công việc: Nền tảng IT, Lập trình, Họp & dự án, Cloud & bảo mật, Nhân sự & công sở · tình huống Daily standup, Code review, Email & chat, Xử lý sự cố, Phỏng vấn.
-  - Đời sống: Xe cộ & offroad, Du lịch dã ngoại, Giao tiếp đời sống · tình huống Chuyến offroad, Cắm trại, Đời sống hằng ngày. Mỗi mục có phiên âm: IPA, Latin hoá tiếng Nga có trọng âm, kana + romaji, pinyin có dấu thanh.
+  - Đời sống: Xe cộ & offroad, Du lịch dã ngoại, Giao tiếp đời sống · tình huống Chuyến offroad, Cắm trại, Đời sống hằng ngày. Mỗi mục có phiên âm: IPA Anh–Mỹ (giọng en-US), Latin hoá tiếng Nga có trọng âm, kana + romaji, pinyin có dấu thanh.
 - **Tình huống**: nghe cả đoạn, shadowing (mỗi câu đọc 2 lần, có khoảng dừng để nói theo).
 - **Luyện nói**: so khớp theo từ (EN, RU) hoặc theo chữ (JA, ZH), tô xanh/đỏ, chấm 1–3 sao.
 - **Hội thoại AI**: Claude nhập vai đồng nghiệp, bạn đi offroad, bạn cắm trại hoặc người bản xứ, trả lời kèm phiên âm, nghĩa tiếng Việt và sửa câu của người học. *Chỉ chạy khi mở trong Claude (artifact).*

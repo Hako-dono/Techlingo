@@ -101,7 +101,7 @@ label.f{display:block;margin:12px 0 4px;font-weight:600}
 {
 /* ===== DỮ LIỆU — thêm ngôn ngữ = thêm 1 khoá trong LANGS + 2 cột trong mỗi hàng ===== */
 const LANGS={
- en:{name:'English',short:'EN',tts:'en-US',sep:' ',html:'en',readLbl:'IPA'},
+ en:{name:'English',short:'EN',tts:'en-US',sep:' ',html:'en-US',readLbl:'IPA (Anh–Mỹ)'},
  ru:{name:'Русский',short:'RU',tts:'ru-RU',sep:' ',html:'ru',readLbl:'Phiên âm Latin'},
  ja:{name:'日本語',short:'JA',tts:'ja-JP',sep:'',html:'ja',readLbl:'Kana · Romaji'},
  zh:{name:'中文',short:'ZH',tts:'zh-CN',sep:'',html:'zh-CN',readLbl:'Pinyin'}
@@ -110,76 +110,76 @@ const COLS=['en','ru','ja','zh'];
 // [vi, en, enIPA, ru, ruTr, ja, jaRead, zh, pinyin]
 const TOPICS=[
  {id:'core',name:'Nền tảng IT',rows:[
-  ['máy chủ','server','/ˈsɜːvə/','сервер','sérver','サーバー','sābā','服务器','fúwùqì'],
+  ['máy chủ','server','/ˈsɝːvɚ/','сервер','sérver','サーバー','sābā','服务器','fúwùqì'],
   ['cơ sở dữ liệu','database','/ˈdeɪtəbeɪs/','база данных','báza dánnykh','データベース','dētabēsu','数据库','shùjùkù'],
-  ['mạng','network','/ˈnetwɜːk/','сеть','set’','ネットワーク','nettowāku','网络','wǎngluò'],
-  ['mật khẩu','password','/ˈpɑːswɜːd/','пароль','paról’','パスワード','pasuwādo','密码','mìmǎ'],
+  ['mạng','network','/ˈnetwɝːk/','сеть','set’','ネットワーク','nettowāku','网络','wǎngluò'],
+  ['mật khẩu','password','/ˈpæswɝːd/','пароль','paról’','パスワード','pasuwādo','密码','mìmǎ'],
   ['tài khoản','account','/əˈkaʊnt/','учётная запись','uchyótnaya zápis’','アカウント','akaunto','账号','zhànghào'],
-  ['phần mềm','software','/ˈsɒftweə/','программное обеспечение','prográmmnoye obespéchenie','ソフトウェア','sofutowea','软件','ruǎnjiàn'],
-  ['phần cứng, thiết bị','hardware','/ˈhɑːdweə/','оборудование','oborúdovanie','ハードウェア','hādowea','硬件','yìngjiàn'],
+  ['phần mềm','software','/ˈsɔːftwer/','программное обеспечение','prográmmnoye obespéchenie','ソフトウェア','sofutowea','软件','ruǎnjiàn'],
+  ['phần cứng, thiết bị','hardware','/ˈhɑːrdwer/','оборудование','oborúdovanie','ハードウェア','hādowea','硬件','yìngjiàn'],
   ['tệp tin','file','/faɪl/','файл','fáyl','ファイル','fairu','文件','wénjiàn']]},
  {id:'dev',name:'Lập trình',rows:[
-  ['mã nguồn','source code','/sɔːs kəʊd/','исходный код','iskhódnyy kod','ソースコード','sōsu kōdo','源代码','yuán dàimǎ'],
+  ['mã nguồn','source code','/sɔːrs koʊd/','исходный код','iskhódnyy kod','ソースコード','sōsu kōdo','源代码','yuán dàimǎ'],
   ['lỗi (bug)','bug','/bʌɡ/','ошибка','oshíbka','バグ','bagu','缺陷','quēxiàn'],
   ['hàm','function','/ˈfʌŋkʃən/','функция','fúnktsiya','関数','かんすう · kansū','函数','hánshù'],
-  ['biến','variable','/ˈveəriəbl/','переменная','peremyénnaya','変数','へんすう · hensū','变量','biànliàng'],
+  ['biến','variable','/ˈveriəbəl/','переменная','peremyénnaya','変数','へんすう · hensū','变量','biànliàng'],
   ['kiểm thử','testing','/ˈtestɪŋ/','тестирование','testírovanie','テスト','tesuto','测试','cèshì'],
   ['triển khai','deployment','/dɪˈplɔɪmənt/','развёртывание','razvyórtyvanie','デプロイ','depuroi','部署','bùshǔ'],
-  ['yêu cầu (nghiệp vụ)','requirement','/rɪˈkwaɪəmənt/','требование','trébovanie','要件','ようけん · yōken','需求','xūqiú'],
-  ['phiên bản','version','/ˈvɜːʃən/','версия','vérsiya','バージョン','bājon','版本','bǎnběn']]},
+  ['yêu cầu (nghiệp vụ)','requirement','/rɪˈkwaɪərmənt/','требование','trébovanie','要件','ようけん · yōken','需求','xūqiú'],
+  ['phiên bản','version','/ˈvɝːʒən/','версия','vérsiya','バージョン','bājon','版本','bǎnběn']]},
  {id:'pm',name:'Họp & dự án',rows:[
   ['cuộc họp','meeting','/ˈmiːtɪŋ/','совещание','soveshchánie','会議','かいぎ · kaigi','会议','huìyì'],
   ['hạn chót','deadline','/ˈdedlaɪn/','срок','srok','締め切り','しめきり · shimekiri','截止日期','jiézhǐ rìqī'],
-  ['tiến độ','progress','/ˈprəʊɡres/','прогресс','progréss','進捗','しんちょく · shinchoku','进度','jìndù'],
-  ['nhiệm vụ','task','/tɑːsk/','задача','zadácha','タスク','tasuku','任务','rènwu'],
-  ['mức ưu tiên','priority','/praɪˈɒrəti/','приоритет','prioritét','優先度','ゆうせんど · yūsendo','优先级','yōuxiānjí'],
-  ['báo cáo','report','/rɪˈpɔːt/','отчёт','otchyót','報告','ほうこく · hōkoku','报告','bàogào'],
-  ['khách hàng','customer','/ˈkʌstəmə/','клиент','kliyént','顧客','こきゃく · kokyaku','客户','kèhù'],
+  ['tiến độ','progress','/ˈprɑːɡres/','прогресс','progréss','進捗','しんちょく · shinchoku','进度','jìndù'],
+  ['nhiệm vụ','task','/tæsk/','задача','zadácha','タスク','tasuku','任务','rènwu'],
+  ['mức ưu tiên','priority','/praɪˈɔːrəti/','приоритет','prioritét','優先度','ゆうせんど · yūsendo','优先级','yōuxiānjí'],
+  ['báo cáo','report','/rɪˈpɔːrt/','отчёт','otchyót','報告','ほうこく · hōkoku','报告','bàogào'],
+  ['khách hàng','customer','/ˈkʌstəmɚ/','клиент','kliyént','顧客','こきゃく · kokyaku','客户','kèhù'],
   ['ngân sách','budget','/ˈbʌdʒɪt/','бюджет','byudzhét','予算','よさん · yosan','预算','yùsuàn']]},
  {id:'ops',name:'Cloud & bảo mật',rows:[
   ['đám mây (cloud)','cloud','/klaʊd/','облако','óblako','クラウド','kuraudo','云','yún'],
-  ['bảo mật','security','/sɪˈkjʊərəti/','безопасность','bezopásnost’','セキュリティ','sekyuriti','安全','ānquán'],
+  ['bảo mật','security','/səˈkjʊrəti/','безопасность','bezopásnost’','セキュリティ','sekyuriti','安全','ānquán'],
   ['sao lưu','backup','/ˈbækʌp/','резервная копия','rezérvnaya kópiya','バックアップ','bakkuappu','备份','bèifèn'],
   ['dữ liệu','data','/ˈdeɪtə/','данные','dánnye','データ','dēta','数据','shùjù'],
   ['quyền truy cập','access rights','/ˈækses raɪts/','права доступа','pravá dóstupa','アクセス権','アクセスけん · akusesu-ken','权限','quánxiàn'],
   ['sự cố','incident','/ˈɪnsɪdənt/','инцидент','intsidént','障害','しょうがい · shōgai','故障','gùzhàng'],
-  ['giám sát','monitoring','/ˈmɒnɪtərɪŋ/','мониторинг','monitóring','監視','かんし · kanshi','监控','jiānkòng'],
+  ['giám sát','monitoring','/ˈmɑːnɪtərɪŋ/','мониторинг','monitóring','監視','かんし · kanshi','监控','jiānkòng'],
   ['mã hoá','encryption','/ɪnˈkrɪpʃən/','шифрование','shifrovánie','暗号化','あんごうか · angōka','加密','jiāmì']]},
  {id:'hr',name:'Nhân sự & công sở',rows:[
-  ['phỏng vấn','interview','/ˈɪntəvjuː/','собеседование','sobesédovanie','面接','めんせつ · mensetsu','面试','miànshì'],
+  ['phỏng vấn','interview','/ˈɪntɚvjuː/','собеседование','sobesédovanie','面接','めんせつ · mensetsu','面试','miànshì'],
   ['lương','salary','/ˈsæləri/','зарплата','zarpláta','給料','きゅうりょう · kyūryō','工资','gōngzī'],
-  ['hợp đồng','contract','/ˈkɒntrækt/','договор','dogovór','契約','けいやく · keiyaku','合同','hétong'],
-  ['đồng nghiệp','colleague','/ˈkɒliːɡ/','коллега','kolléga','同僚','どうりょう · dōryō','同事','tóngshì'],
-  ['quản lý','manager','/ˈmænɪdʒə/','руководитель','rukovodítel’','マネージャー','manējā','经理','jīnglǐ'],
-  ['kinh nghiệm','experience','/ɪkˈspɪəriəns/','опыт','ópyt','経験','けいけん · keiken','经验','jīngyàn'],
-  ['nghỉ phép','annual leave','/ˈænjuəl liːv/','отпуск','ótpusk','休暇','きゅうか · kyūka','休假','xiūjià'],
-  ['đánh giá hiệu suất','performance review','/pəˈfɔːməns rɪˈvjuː/','оценка эффективности','otsénka effektívnosti','人事評価','じんじひょうか · jinji hyōka','绩效考核','jìxiào kǎohé']]},
+  ['hợp đồng','contract','/ˈkɑːntrækt/','договор','dogovór','契約','けいやく · keiyaku','合同','hétong'],
+  ['đồng nghiệp','colleague','/ˈkɑːliːɡ/','коллега','kolléga','同僚','どうりょう · dōryō','同事','tóngshì'],
+  ['quản lý','manager','/ˈmænɪdʒɚ/','руководитель','rukovodítel’','マネージャー','manējā','经理','jīnglǐ'],
+  ['kinh nghiệm','experience','/ɪkˈspɪriəns/','опыт','ópyt','経験','けいけん · keiken','经验','jīngyàn'],
+  ['nghỉ phép','paid time off','/peɪd taɪm ɔːf/','отпуск','ótpusk','休暇','きゅうか · kyūka','休假','xiūjià'],
+  ['đánh giá hiệu suất','performance review','/pɚˈfɔːrməns rɪˈvjuː/','оценка эффективности','otsénka effektívnosti','人事評価','じんじひょうか · jinji hyōka','绩效考核','jìxiào kǎohé']]},
  {id:'car',name:'Xe cộ & offroad',rows:[
-  ['xe địa hình','off-road vehicle','/ˌɒfˈrəʊd ˈviːəkl/','внедорожник','vnedorózhnik','オフロード車','オフロードしゃ · ofurōdo-sha','越野车','yuèyěchē'],
-  ['lốp xe','tyre','/ˈtaɪə/','шина','shína','タイヤ','taiya','轮胎','lúntāi'],
+  ['xe địa hình','off-road vehicle','/ˌɔːfˈroʊd ˈviːɪkəl/','внедорожник','vnedorózhnik','オフロード車','オフロードしゃ · ofurōdo-sha','越野车','yuèyěchē'],
+  ['lốp xe','tire','/ˈtaɪɚ/','шина','shína','タイヤ','taiya','轮胎','lúntāi'],
   ['động cơ','engine','/ˈendʒɪn/','двигатель','dvígatel’','エンジン','enjin','发动机','fādòngjī'],
-  ['dẫn động bốn bánh','four-wheel drive','/ˌfɔː wiːl ˈdraɪv/','полный привод','pólnyy privód','四輪駆動','よんりんくどう · yonrin kudō','四驱','sìqū'],
+  ['dẫn động bốn bánh','four-wheel drive','/ˌfɔːr wiːl ˈdraɪv/','полный привод','pólnyy privód','四輪駆動','よんりんくどう · yonrin kudō','四驱','sìqū'],
   ['bùn','mud','/mʌd/','грязь','gryaz’','泥','どろ · doro','泥','ní'],
-  ['con dốc','slope','/sləʊp/','склон','sklon','坂','さか · saka','坡','pō'],
+  ['con dốc','slope','/sloʊp/','склон','sklon','坂','さか · saka','坡','pō'],
   ['tời kéo','winch','/wɪntʃ/','лебёдка','lebyódka','ウインチ','uinchi','绞盘','jiǎopán'],
   ['nhiên liệu','fuel','/ˈfjuːəl/','топливо','tóplivo','燃料','ねんりょう · nenryō','燃油','rányóu']]},
  {id:'trip',name:'Du lịch dã ngoại',rows:[
   ['lều','tent','/tent/','палатка','palátka','テント','tento','帐篷','zhàngpeng'],
   ['ba lô','backpack','/ˈbækpæk/','рюкзак','ryukzák','リュック','ryukku','背包','bēibāo'],
   ['bản đồ','map','/mæp/','карта','kárta','地図','ちず · chizu','地图','dìtú'],
-  ['lửa trại','campfire','/ˈkæmpfaɪə/','костёр','kostyór','キャンプファイヤー','kyanpu faiyā','篝火','gōuhuǒ'],
-  ['núi','mountain','/ˈmaʊntɪn/','гора','gorá','山','やま · yama','山','shān'],
+  ['lửa trại','campfire','/ˈkæmpfaɪɚ/','костёр','kostyór','キャンプファイヤー','kyanpu faiyā','篝火','gōuhuǒ'],
+  ['núi','mountain','/ˈmaʊntən/','гора','gorá','山','やま · yama','山','shān'],
   ['hồ','lake','/leɪk/','озеро','ózero','湖','みずうみ · mizuumi','湖','hú'],
-  ['đèn pin','torch','/tɔːtʃ/','фонарик','fonárik','懐中電灯','かいちゅうでんとう · kaichū dentō','手电筒','shǒudiàntǒng'],
-  ['thời tiết','weather','/ˈweðə/','погода','pogóda','天気','てんき · tenki','天气','tiānqì']]},
+  ['đèn pin','flashlight','/ˈflæʃlaɪt/','фонарик','fonárik','懐中電灯','かいちゅうでんとう · kaichū dentō','手电筒','shǒudiàntǒng'],
+  ['thời tiết','weather','/ˈweðɚ/','погода','pogóda','天気','てんき · tenki','天气','tiānqì']]},
  {id:'life',name:'Giao tiếp đời sống',rows:[
-  ['xin chào','hello','/həˈləʊ/','здравствуйте','zdrávstvuyte','こんにちは','konnichiwa','你好','nǐ hǎo'],
+  ['xin chào','hello','/həˈloʊ/','здравствуйте','zdrávstvuyte','こんにちは','konnichiwa','你好','nǐ hǎo'],
   ['cảm ơn','thank you','/ˈθæŋk juː/','спасибо','spasíbo','ありがとう','arigatō','谢谢','xièxie'],
   ['xin lỗi (gọi, hỏi nhờ)','excuse me','/ɪkˈskjuːz miː/','извините','izviníte','すみません','sumimasen','不好意思','bù hǎoyìsi'],
   ['bao nhiêu tiền','how much','/haʊ mʌtʃ/','сколько стоит','skól’ko stóit','いくら','ikura','多少钱','duōshao qián'],
-  ['nhà hàng','restaurant','/ˈrestrɒnt/','ресторан','restorán','レストラン','resutoran','餐厅','cāntīng'],
-  ['nước','water','/ˈwɔːtə/','вода','vodá','水','みず · mizu','水','shuǐ'],
-  ['nhà vệ sinh','toilet','/ˈtɔɪlət/','туалет','tualét','トイレ','toire','洗手间','xǐshǒujiān'],
+  ['nhà hàng','restaurant','/ˈrestərɑːnt/','ресторан','restorán','レストラン','resutoran','餐厅','cāntīng'],
+  ['nước','water','/ˈwɑːtɚ/','вода','vodá','水','みず · mizu','水','shuǐ'],
+  ['nhà vệ sinh','restroom','/ˈrestruːm/','туалет','tualét','トイレ','toire','洗手间','xǐshǒujiān'],
   ['bạn bè','friend','/frend/','друг','drug','友達','ともだち · tomodachi','朋友','péngyou']]}
 ];
 // [vi, en, ru, ruTr, ja, jaRomaji, zh, pinyin] — "|" tách cụm cho bài xếp câu
@@ -213,16 +213,16 @@ const SCENES=[
   ['Đường phía trước rất lầy.','The|road|ahead|is|very|muddy.','Дорога|впереди|очень|грязная.','Doróga vperedí óchen’ gryáznaya.','この先の|道は|すごく|ぬかるんでいます。','Kono saki no michi wa sugoku nukarunde imasu.','前面的|路|很|泥泞。','Qiánmiàn de lù hěn nínìng.'],
   ['Chuyển sang chế độ bốn bánh đi.','Switch|to|four-wheel|drive.','Включи|полный|привод.','Vklyuchí pólnyy privód.','四輪駆動に|切り替えて|ください。','Yonrin kudō ni kirikaete kudasai.','请|切换到|四驱|模式。','Qǐng qiēhuàn dào sìqū móshì.'],
   ['Xe bị sa lầy rồi, cần dùng tời.','The|car|is|stuck,|we|need|the|winch.','Машина|застряла,|нужна|лебёдка.','Mashína zastryála, nuzhná lebyódka.','車が|はまりました。|ウインチが|必要です。','Kuruma ga hamarimashita. Uinchi ga hitsuyō desu.','车|陷住了，|需要|用|绞盘。','Chē xiàn zhù le, xūyào yòng jiǎopán.'],
-  ['Kiểm tra áp suất lốp trước khi đi.','Check|the|tyre|pressure|before|we|go.','Проверь|давление|в|шинах|перед|выездом.','Provér’ davlénie v shínakh péred výezdom.','出発前に|タイヤの|空気圧を|確認して|ください。','Shuppatsu mae ni taiya no kūkiatsu o kakunin shite kudasai.','出发前|检查|一下|胎压。','Chūfā qián jiǎnchá yíxià tāiyā.']]},
+  ['Kiểm tra áp suất lốp trước khi đi.','Check|the|tire|pressure|before|we|go.','Проверь|давление|в|шинах|перед|выездом.','Provér’ davlénie v shínakh péred výezdom.','出発前に|タイヤの|空気圧を|確認して|ください。','Shuppatsu mae ni taiya no kūkiatsu o kakunin shite kudasai.','出发前|检查|一下|胎压。','Chūfā qián jiǎnchá yíxià tāiyā.']]},
  {id:'camping',name:'Cắm trại',after:'trip',rows:[
   ['Mình dựng lều gần hồ nhé.','Let’s|pitch|the|tent|near|the|lake.','Давай|поставим|палатку|у|озера.','Daváy postávim palátku u ózera.','湖の|近くに|テントを|張りましょう。','Mizuumi no chikaku ni tento o harimashō.','我们|在|湖边|搭|帐篷|吧。','Wǒmen zài húbiān dā zhàngpeng ba.'],
   ['Ngày mai trời có mưa không?','Will|it|rain|tomorrow?','Завтра|будет|дождь?','Závtra búdet dozhd’?','明日は|雨が|降りますか。','Ashita wa ame ga furimasu ka.','明天|会|下雨|吗？','Míngtiān huì xià yǔ ma?'],
   ['Đường lên núi đi lối nào?','Which|way|is|the|trail|up|the|mountain?','Как|пройти|на|гору?','Kak proytí na góru?','山への|道は|どちらですか。','Yama e no michi wa dochira desu ka.','上山的|路|怎么|走？','Shàng shān de lù zěnme zǒu?'],
-  ['Nhớ mang theo đèn pin.','Don’t|forget|the|torch.','Не|забудь|фонарик.','Ne zabúd’ fonárik.','懐中電灯を|忘れないで|ください。','Kaichū dentō o wasurenaide kudasai.','别|忘了|带|手电筒。','Bié wàng le dài shǒudiàntǒng.']]},
+  ['Nhớ mang theo đèn pin.','Don’t|forget|the|flashlight.','Не|забудь|фонарик.','Ne zabúd’ fonárik.','懐中電灯を|忘れないで|ください。','Kaichū dentō o wasurenaide kudasai.','别|忘了|带|手电筒。','Bié wàng le dài shǒudiàntǒng.']]},
  {id:'daily',name:'Đời sống hằng ngày',after:'life',rows:[
   ['Cho tôi xem thực đơn.','Can|I|see|the|menu,|please?','Можно|меню,|пожалуйста?','Mózhno menyú, pozháluysta?','メニューを|見せて|ください。','Menyū o misete kudasai.','请|给我|看看|菜单。','Qǐng gěi wǒ kànkan càidān.'],
   ['Cái này bao nhiêu tiền?','How|much|is|this?','Сколько|это|стоит?','Skól’ko éto stóit?','これは|いくら|ですか。','Kore wa ikura desu ka.','这个|多少钱？','Zhège duōshao qián?'],
-  ['Nhà vệ sinh ở đâu ạ?','Where|is|the|toilet?','Где|туалет?','Gde tualét?','トイレは|どこ|ですか。','Toire wa doko desu ka.','洗手间|在|哪儿？','Xǐshǒujiān zài nǎr?'],
+  ['Nhà vệ sinh ở đâu ạ?','Where|is|the|restroom?','Где|туалет?','Gde tualét?','トイレは|どこ|ですか。','Toire wa doko desu ka.','洗手间|在|哪儿？','Xǐshǒujiān zài nǎr?'],
   ['Rất vui được làm quen.','Nice|to|meet|you.','Очень|приятно|познакомиться.','Óchen’ priyátno poznakómit’sya.','はじめまして。|どうぞ|よろしく。','Hajimemashite. Dōzo yoroshiku.','很|高兴|认识|你。','Hěn gāoxìng rènshi nǐ.']]}
 ];
 
@@ -523,7 +523,7 @@ VIEWS.speak=()=>{
 /* ===== Hội thoại AI (Claude đóng vai đồng nghiệp) ===== */
 let aiLog=[],aiScene='standup',sampler=null,aiBusy=false;
 try{window.claude?.use?.('sample').then(s=>{sampler=s;if(view==='ai')render()}).catch(()=>{})}catch(e){}
-const ROLES={standup:'a scrum master running the daily standup at a tech company',review:'a senior engineer at a tech company reviewing the learner’s pull request',mail:'a colleague at a tech company chatting on Slack about scheduling and documents',incident:'an on-call SRE at a tech company handling a production outage with the learner',interview:'an interviewer for a software engineering role',offroad:'a fellow driver on a 4x4 off-road trip (mud, slopes, tyres, winch, fuel)',camping:'a friend on a camping trip in the mountains (tent, campfire, weather, trail)',daily:'a friendly local the learner meets in daily life (restaurant, shop, directions, small talk)'};
+const ROLES={standup:'a scrum master running the daily standup at a tech company',review:'a senior engineer at a tech company reviewing the learner’s pull request',mail:'a colleague at a tech company chatting on Slack about scheduling and documents',incident:'an on-call SRE at a tech company handling a production outage with the learner',interview:'an interviewer for a software engineering role',offroad:'a fellow driver on a 4x4 off-road trip (mud, slopes, tires, winch, fuel)',camping:'a friend on a camping trip in the mountains (tent, campfire, weather, trail)',daily:'a friendly local the learner meets in daily life (restaurant, shop, directions, small talk)'};
 VIEWS.ai=()=>{
   const L=S.cur,lh=LANGS[L].html;
   app.innerHTML=`<h1>Hội thoại với AI</h1><p class="mute">Claude nhập vai người đối thoại nói ${LANGS[L].name}, trả lời ngắn, kèm phiên âm, nghĩa tiếng Việt và sửa câu của bạn.</p>
@@ -540,7 +540,7 @@ VIEWS.ai=()=>{
   const ask=async(userText)=>{
     if(aiBusy)return;aiBusy=true;
     if(userText)aiLog.push({role:'user',content:userText});drawChat();
-    const sys=`You are role-playing ${ROLES[aiScene]}. The learner is a Vietnamese ${S.profile.role} learning ${LANGS[L].name} (${L}). Speak ONLY ${LANGS[L].name} in "reply", 1–2 short sentences at beginner-to-intermediate level, workplace-natural, and end with a question or prompt so the learner must answer. "reading": ${L==='en'?'empty string':L==='ru'?'Latin transliteration':L==='ja'?'romaji':'pinyin with tone marks'} of reply. "vi": Vietnamese translation of reply. "feedback": in Vietnamese, one or two sentences correcting the learner's last message (grammar, word choice, politeness) and giving the corrected version in ${LANGS[L].name}; empty if there is no learner message yet or it was correct. If the learner wrote Vietnamese, give them the ${LANGS[L].name} way to say it in feedback.
+    const sys=`You are role-playing ${ROLES[aiScene]}. The learner is a Vietnamese ${S.profile.role} learning ${LANGS[L].name} (${L}). Speak ONLY ${LANGS[L].name}${L==="en"?" (American English spelling and vocabulary)":""} in "reply", 1–2 short sentences at beginner-to-intermediate level, workplace-natural, and end with a question or prompt so the learner must answer. "reading": ${L==='en'?'empty string':L==='ru'?'Latin transliteration':L==='ja'?'romaji':'pinyin with tone marks'} of reply. "vi": Vietnamese translation of reply. "feedback": in Vietnamese, one or two sentences correcting the learner's last message (grammar, word choice, politeness) and giving the corrected version in ${LANGS[L].name}; empty if there is no learner message yet or it was correct. If the learner wrote Vietnamese, give them the ${LANGS[L].name} way to say it in feedback.
 Return JSON only: {"reply":"","reading":"","vi":"","feedback":""}`;
     const transcript=aiLog.map(m=>m.role==='user'?`Learner: ${m.content}`:`You: ${m.data.reply}`).join('\n')||'(Conversation not started. Open the scene with your first line.)';
     try{
@@ -590,8 +590,8 @@ VIEWS.script=()=>{
      <div class="kana" lang="zh-CN">${t.map(([p,c,d])=>`<button data-say="${c}"><b>${c}</b><small>${p}</small><small>${d}</small></button>`).join('')}</div>
      <div class="card" style="margin-top:16px"><h3>Biến điệu cần nhớ</h3><p>Hai thanh 3 đứng liền nhau, thanh đầu đọc thành thanh 2: 你好 nǐ hǎo → “ní hǎo”. 一 và 不 cũng đổi thanh theo chữ sau: 一个 yí ge, 不是 bú shì. Người Việt có lợi thế vì đã quen thanh điệu — nhiều từ Hán Việt gần nghĩa: 数据 số cứ, 安全 an toàn, 经验 kinh nghiệm.</p></div>`;
   }else{
-    const w=[['think','/θ/ – lưỡi giữa hai răng, thổi hơi'],['this','/ð/ – như /θ/ nhưng rung dây thanh'],['ship','/ʃ/ – khác /s/ trong “sip”'],['deployed','âm cuối /d/ – người Việt hay nuốt'],['tests','cụm cuối /sts/ – đọc đủ'],['security','trọng âm ở âm 2: se-CU-ri-ty']];
-    h=`<h1>Những âm người Việt hay sai</h1><p class="mute">IPA trong app có dấu ˈ trước âm tiết nhấn. Bấm để nghe.</p>
+    const w=[['think','/θ/ – lưỡi giữa hai răng, thổi hơi'],['this','/ð/ – như /θ/ nhưng rung dây thanh'],['ship','/ʃ/ – khác /s/ trong “sip”'],['deployed','âm cuối /d/ – người Việt hay nuốt'],['server','/ɝ/ và /ɚ/ – cong lưỡi, đọc rõ âm r'],['tests','cụm cuối /sts/ – đọc đủ'],['security','trọng âm ở âm 2: se-CU-ri-ty']];
+    h=`<h1>Những âm người Việt hay sai</h1><p class="mute">App dùng giọng và phiên âm Anh–Mỹ: âm /r/ cuối được đọc rõ (server /ˈsɝːvɚ/), t giữa hai nguyên âm thường mềm thành gần như “đ” (water). IPA có dấu ˈ trước âm tiết nhấn. Bấm để nghe.</p>
      <div class="lst">${w.map(([x,d])=>`<div class="item"><div><div class="t" lang="en">${x}</div><div class="small mute">${d}</div></div><button data-say="${x}">Nghe</button></div>`).join('')}</div>`;
   }
   app.innerHTML=h;app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,L,true));
