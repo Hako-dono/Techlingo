@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TechLingo</title>
+<meta name="claude:search" content="TechLingo is a language-learning web app for working professionals in tech, covering English, Russian, Japanese and Chinese with IT vocabulary and workplace phrases. Learners pick a language, review cards on a spaced-repetition schedule, order sentence tiles, practise speaking, study the script and role-play a work conversation with an AI colleague. Deep navy interface with sky-blue and pink accents, like a flashcard app such as Anki or Duolingo for developers.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a2540">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:#0a2540;--sea2:#123359;--sky:#8fd3ff;--pink:#ff5c8a;--bg:light-dark(#f4f7fb,#06182b);--card:light-dark(#ffffff,#0f2a47);--ink:light-dark(#0a2540,#eaf4ff);--mute:light-dark(#53657d,#9fb6cf);--line:light-dark(#d9e3ee,#1f4166);--ok:#1fb57a;--bad:#ff5c8a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,"Noto Sans JP","Noto Sans SC",sans-serif;overflow-x:clip}
+[lang=ja]{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}[lang|=zh]{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;background:var(--card);border:1px solid var(--line)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.pri{background:var(--pink);color:#fff;border-color:var(--pink);font-weight:600}.ghost{background:transparent}
+input,select,textarea{font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}.mute{color:var(--mute)}.small{font-size:14px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sea);color:#fff}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;margin-right:auto}.logo b{color:var(--sky)}
+.langs{display:flex;gap:6px;flex-wrap:wrap}
+.langs button{background:transparent;color:#cfe6ff;border-color:#2a5180;padding:8px 12px}
+.langs button[aria-pressed=true]{background:var(--sky);color:var(--sea);border-color:var(--sky);font-weight:700}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 12px}
+nav.tabs button{background:transparent;border:0;border-radius:0;color:#a9c6e6;border-bottom:3px solid transparent;flex:none}
+nav.tabs button[aria-current=page]{color:#fff;border-bottom-color:var(--pink)}
+main{padding:20px 0 60px}
+</style>
+<header>
+  <div class="top">
+    <div class="logo">Tech<b>Lingo</b></div>
+    <div class="langs" id="langs"></div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main class="wrap" id="app"><p class="mute">Đang tải…</p></main>
+
+<style>
+.hero{background:var(--sea);color:#fff;border-radius:20px;padding:28px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-weight:300;font-size:clamp(32px,5vw,52px)}.hero h1 b{font-weight:800;color:var(--sky)}
+.hero .mute{color:#a9c6e6}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat div{background:var(--sea2);border-radius:14px;padding:14px}.stat b{display:block;font-size:30px;font-weight:800;color:#fff}.stat span{font-size:13px;color:#a9c6e6}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink)}
+.hero .bar{background:#24476f}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{font-size:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);padding:20px}}
+.term{font-size:clamp(32px,7vw,52px);font-weight:700;line-height:1.15}
+.read{color:var(--mute);font-size:18px}
+.stage{max-width:720px;margin:0 auto}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opts button{text-align:left;font-size:18px;padding:14px 16px;display:flex;gap:12px}
+.opts button kbd{color:var(--mute);font:600 14px "Hanken Grotesk"}
+.opts .ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opts .no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--card))}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:60px;padding:10px;border:2px dashed var(--line);border-radius:14px;margin:12px 0}
+.tiles button{font-size:20px;padding:8px 14px}
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:18px}.prog .bar{flex:1}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.grades button{display:flex;flex-direction:column;align-items:center;gap:2px}.grades small{color:var(--mute);font-size:13px}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--sky) 20%,var(--card))}
+.lst{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.item .t{font-size:20px;font-weight:700}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:6px}.dot.l{background:var(--sky)}.dot.m{background:var(--ok)}
+.kana{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.kana button{display:flex;flex-direction:column;align-items:center;padding:6px}.kana b{font-size:26px}.kana small{color:var(--mute);font-size:13px}
+.cyr{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+.chat{display:grid;gap:10px;margin:14px 0}
+.msg{max-width:85%;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.msg.me{justify-self:end;background:var(--sea);color:#fff;border-color:var(--sea)}
+.msg .r{color:var(--mute);font-size:14px}.msg .v{font-size:14px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.diff span{padding:0 2px;border-radius:4px}.diff .y{background:color-mix(in srgb,var(--ok) 30%,transparent)}.diff .n{background:color-mix(in srgb,var(--bad) 30%,transparent)}
+dialog{border:0;border-radius:18px;padding:24px;max-width:520px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0a2540cc}
+.chk{display:flex;gap:8px;flex-wrap:wrap}.chk label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
+.chk input{width:auto}
+label.f{display:block;margin:12px 0 4px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sea);color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1}
+</style>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ===== DỮ LIỆU — thêm ngôn ngữ = thêm 1 khoá trong LANGS + 2 cột trong mỗi hàng ===== */
+const LANGS={
+ en:{name:'English',short:'EN',tts:'en-US',sep:' ',html:'en',readLbl:'IPA'},
+ ru:{name:'Русский',short:'RU',tts:'ru-RU',sep:' ',html:'ru',readLbl:'Phiên âm Latin'},
+ ja:{name:'日本語',short:'JA',tts:'ja-JP',sep:'',html:'ja',readLbl:'Kana · Romaji'},
+ zh:{name:'中文',short:'ZH',tts:'zh-CN',sep:'',html:'zh-CN',readLbl:'Pinyin'}
+};
+const COLS=['en','ru','ja','zh'];
+// [vi, en, enIPA, ru, ruTr, ja, jaRead, zh, pinyin]
+const TOPICS=[
+ {id:'core',name:'Nền tảng IT',rows:[
+  ['máy chủ','server','/ˈsɜːvə/','сервер','sérver','サーバー','sābā','服务器','fúwùqì'],
+  ['cơ sở dữ liệu','database','/ˈdeɪtəbeɪs/','база данных','báza dánnykh','データベース','dētabēsu','数据库','shùjùkù'],
+  ['mạng','network','/ˈnetwɜːk/','сеть','set’','ネットワーク','nettowāku','网络','wǎngluò'],
+  ['mật khẩu','password','/ˈpɑːswɜːd/','пароль','paról’','パスワード','pasuwādo','密码','mìmǎ'],
+  ['tài khoản','account','/əˈkaʊnt/','учётная запись','uchyótnaya zápis’','アカウント','akaunto','账号','zhànghào'],
+  ['phần mềm','software','/ˈsɒftweə/','программное обеспечение','prográmmnoye obespéchenie','ソフトウェア','sofutowea','软件','ruǎnjiàn'],
+  ['phần cứng, thiết bị','hardware','/ˈhɑːdweə/','оборудование','oborúdovanie','ハードウェア','hādowea','硬件','yìngjiàn'],
+  ['tệp tin','file','/faɪl/','файл','fáyl','ファイル','fairu','文件','wénjiàn']]},
+ {id:'dev',name:'Lập trình',rows:[
+  ['mã nguồn','source code','/sɔːs kəʊd/','исходный код','iskhódnyy kod','ソースコード','sōsu kōdo','源代码','yuán dàimǎ'],
+  ['lỗi (bug)','bug','/bʌɡ/','ошибка','oshíbka','バグ','bagu','缺陷','quēxiàn'],
+  ['hàm','function','/ˈfʌŋkʃən/','функция','fúnktsiya','関数','かんすう · kansū','函数','hánshù'],
+  ['biến','variable','/ˈveəriəbl/','переменная','peremyénnaya','変数','へんすう · hensū','变量','biànliàng'],
+  ['kiểm thử','testing','/ˈtestɪŋ/','тестирование','testírovanie','テスト','tesuto','测试','cèshì'],
+  ['triển khai','deployment','/dɪˈplɔɪmənt/','развёртывание','razvyórtyvanie','デプロイ','depuroi','部署','bùshǔ'],
+  ['yêu cầu (nghiệp vụ)','requirement','/rɪˈkwaɪəmənt/','требование','trébovanie','要件','ようけん · yōken','需求','xūqiú'],
+  ['phiên bản','version','/ˈvɜːʃən/','версия','vérsiya','バージョン','bājon','版本','bǎnběn']]},
+ {id:'pm',name:'Họp & dự án',rows:[
+  ['cuộc họp','meeting','/ˈmiːtɪŋ/','совещание','soveshchánie','会議','かいぎ · kaigi','会议','huìyì'],
+  ['hạn chót','deadline','/ˈdedlaɪn/','срок','srok','締め切り','しめきり · shimekiri','截止日期','jiézhǐ rìqī'],
+  ['tiến độ','progress','/ˈprəʊɡres/','прогресс','progréss','進捗','しんちょく · shinchoku','进度','jìndù'],
+  ['nhiệm vụ','task','/tɑːsk/','задача','zadácha','タスク','tasuku','任务','rènwu'],
+  ['mức ưu tiên','priority','/praɪˈɒrəti/','приоритет','prioritét','優先度','ゆうせんど · yūsendo','优先级','yōuxiānjí'],
+  ['báo cáo','report','/rɪˈpɔːt/','отчёт','otchyót','報告','ほうこく · hōkoku','报告','bàogào'],
+  ['khách hàng','customer','/ˈkʌstəmə/','клиент','kliyént','顧客','こきゃく · kokyaku','客户','kèhù'],
+  ['ngân sách','budget','/ˈbʌdʒɪt/','бюджет','byudzhét','予算','よさん · yosan','预算','yùsuàn']]},
+ {id:'ops',name:'Cloud & bảo mật',rows:[
+  ['đám mây (cloud)','cloud','/klaʊd/','облако','óblako','クラウド','kuraudo','云','yún'],
+  ['bảo mật','security','/sɪˈkjʊərəti/','безопасность','bezopásnost’','セキュリティ','sekyuriti','安全','ānquán'],
+  ['sao lưu','backup','/ˈbækʌp/','резервная копия','rezérvnaya kópiya','バックアップ','bakkuappu','备份','bèifèn'],
+  ['dữ liệu','data','/ˈdeɪtə/','данные','dánnye','データ','dēta','数据','shùjù'],
+  ['quyền truy cập','access rights','/ˈækses raɪts/','права доступа','pravá dóstupa','アクセス権','アクセスけん · akusesu-ken','权限','quánxiàn'],
+  ['sự cố','incident','/ˈɪnsɪdənt/','инцидент','intsidént','障害','しょうがい · shōgai','故障','gùzhàng'],
+  ['giám sát','monitoring','/ˈmɒnɪtərɪŋ/','мониторинг','monitóring','監視','かんし · kanshi','监控','jiānkòng'],
+  ['mã hoá','encryption','/ɪnˈkrɪpʃən/','шифрование','shifrovánie','暗号化','あんごうか · angōka','加密','jiāmì']]},
+ {id:'hr',name:'Nhân sự & công sở',rows:[
+  ['phỏng vấn','interview','/ˈɪntəvjuː/','собеседование','sobesédovanie','面接','めんせつ · mensetsu','面试','miànshì'],
+  ['lương','salary','/ˈsæləri/','зарплата','zarpláta','給料','きゅうりょう · kyūryō','工资','gōngzī'],
+  ['hợp đồng','contract','/ˈkɒntrækt/','договор','dogovór','契約','けいやく · keiyaku','合同','hétong'],
+  ['đồng nghiệp','colleague','/ˈkɒliːɡ/','коллега','kolléga','同僚','どうりょう · dōryō','同事','tóngshì'],
+  ['quản lý','manager','/ˈmænɪdʒə/','руководитель','rukovodítel’','マネージャー','manējā','经理','jīnglǐ'],
+  ['kinh nghiệm','experience','/ɪkˈspɪəriəns/','опыт','ópyt','経験','けいけん · keiken','经验','jīngyàn'],
+  ['nghỉ phép','annual leave','/ˈænjuəl liːv/','отпуск','ótpusk','休暇','きゅうか · kyūka','休假','xiūjià'],
+  ['đánh giá hiệu suất','performance review','/pəˈfɔːməns rɪˈvjuː/','оценка эффективности','otsénka effektívnosti','人事評価','じんじひょうか · jinji hyōka','绩效考核','jìxiào kǎohé']]}
+];
+// [vi, en, ru, ruTr, ja, jaRomaji, zh, pinyin] — "|" tách cụm cho bài xếp câu
+const SCENES=[
+ {id:'standup',name:'Daily standup',after:'core',rows:[
+  ['Hôm qua tôi đã sửa lỗi đăng nhập.','Yesterday|I|fixed|the|login|bug.','Вчера|я|исправил|ошибку|входа.','Vcherá ya isprávil oshíbku vkhóda.','昨日、|ログインの|バグを|直しました。','Kinō, roguin no bagu o naoshimashita.','昨天|我|修复了|登录的|问题。','Zuótiān wǒ xiūfù le dēnglù de wèntí.'],
+  ['Hôm nay tôi sẽ viết test.','Today|I|will|write|the|tests.','Сегодня|я|напишу|тесты.','Sevódnya ya napishú tésty.','今日は|テストを|書きます。','Kyō wa tesuto o kakimasu.','今天|我|会|写|测试。','Jīntiān wǒ huì xiě cèshì.'],
+  ['Tôi đang bị chặn bởi một vấn đề máy chủ.','I’m|blocked|by|a|server|issue.','Меня|блокирует|проблема|с|сервером.','Menyá blokíruyet probléma s sérverom.','サーバーの|問題で|作業が|止まっています。','Sābā no mondai de sagyō ga tomatte imasu.','我|被|服务器的|问题|卡住了。','Wǒ bèi fúwùqì de wèntí kǎ zhù le.'],
+  ['Tôi cần thêm một ngày nữa.','I|need|one|more|day.','Мне|нужен|ещё|один|день.','Mne núzhen yeshchyó odín den’.','あと|一日|必要です。','Ato ichinichi hitsuyō desu.','我|还|需要|一天。','Wǒ hái xūyào yì tiān.']]},
+ {id:'review',name:'Code review',after:'dev',rows:[
+  ['Bạn xem giúp pull request của tôi được không?','Could|you|review|my|pull|request?','Можешь|посмотреть|мой|пул-реквест?','Mózhesh’ posmotrét’ moy pul-rekvést?','プルリクエストを|レビューして|いただけますか。','Puru rikuesuto o rebyū shite itadakemasu ka.','你|能|帮我|看一下|这个|合并请求|吗？','Nǐ néng bāng wǒ kàn yíxià zhège hébìng qǐngqiú ma?'],
+  ['Đoạn này có thể viết đơn giản hơn.','This|part|could|be|simpler.','Эту|часть|можно|упростить.','Étu chast’ mózhno uprostít’.','この|部分は|もっと|シンプルに|できます。','Kono bubun wa motto shinpuru ni dekimasu.','这|部分|可以|更|简单。','Zhè bùfen kěyǐ gèng jiǎndān.'],
+  ['Hãy thêm test cho trường hợp này.','Please|add|a|test|for|this|case.','Добавь,|пожалуйста,|тест|для|этого|случая.','Dobáv’, pozháluysta, test dlya étovo slúchaya.','この|ケースの|テストを|追加して|ください。','Kono kēsu no tesuto o tsuika shite kudasai.','请|为|这种|情况|加|一个|测试。','Qǐng wèi zhè zhǒng qíngkuàng jiā yí ge cèshì.'],
+  ['Ổn rồi, bạn merge được.','Looks|good|to|me,|you|can|merge.','Всё|хорошо,|можно|мержить.','Vsyo khoroshó, mózhno mérzhit’.','問題|ありません。|マージして|大丈夫です。','Mondai arimasen. Māji shite daijōbu desu.','没问题，|可以|合并|了。','Méi wèntí, kěyǐ hébìng le.']]},
+ {id:'mail',name:'Email & chat',after:'pm',rows:[
+  ['Cảm ơn anh/chị đã phản hồi nhanh.','Thanks|for|the|quick|reply.','Спасибо|за|быстрый|ответ.','Spasíbo za býstryy otvét.','早速の|ご返信|ありがとう|ございます。','Sassoku no go-henshin arigatō gozaimasu.','谢谢|你的|快速|回复。','Xièxie nǐ de kuàisù huífù.'],
+  ['Tôi gửi kèm tài liệu.','Please|find|the|document|attached.','Документ|во|вложении.','Dokumént vo vlozhénii.','資料を|添付|いたします。','Shiryō o tenpu itashimasu.','附件|是|相关|文件。','Fùjiàn shì xiāngguān wénjiàn.'],
+  ['3 giờ chiều mình họp được không?','Can|we|meet|at|3|p.m.?','Можем|созвониться|в|три|часа?','Mózhem sozvonít’sya v tri chasá?','午後|三時に|打ち合わせ|できますか。','Gogo sanji ni uchiawase dekimasu ka.','我们|下午|三点|开会|可以吗？','Wǒmen xiàwǔ sān diǎn kāihuì kěyǐ ma?'],
+  ['Xin lỗi vì trả lời muộn.','Sorry|for|the|late|reply.','Извините|за|поздний|ответ.','Izviníte za pózdniy otvét.','返信が|遅くなり|申し訳|ありません。','Henshin ga osoku nari mōshiwake arimasen.','抱歉，|回复|晚了。','Bàoqiàn, huífù wǎn le.']]},
+ {id:'incident',name:'Xử lý sự cố',after:'ops',rows:[
+  ['Hệ thống đang ngừng hoạt động.','The|system|is|down.','Система|не|работает.','Sistéma ne rabótayet.','システムが|停止して|います。','Shisutemu ga teishi shite imasu.','系统|宕机|了。','Xìtǒng dàngjī le.'],
+  ['Chúng tôi đang điều tra nguyên nhân.','We|are|investigating|the|root|cause.','Мы|выясняем|причину.','My vyyasnyáyem prichínu.','原因を|調査して|います。','Gen’in o chōsa shite imasu.','我们|正在|调查|原因。','Wǒmen zhèngzài diàochá yuányīn.'],
+  ['Sự cố đã được khắc phục.','The|issue|has|been|resolved.','Проблема|устранена.','Probléma ustranená.','問題は|解決|しました。','Mondai wa kaiketsu shimashita.','问题|已经|解决|了。','Wèntí yǐjīng jiějué le.'],
+  ['Hãy khôi phục từ bản sao lưu.','Let’s|restore|from|the|backup.','Давайте|восстановим|из|резервной|копии.','Davájte vosstanóvim iz rezérvnoy kópii.','バックアップから|復元|しましょう。','Bakkuappu kara fukugen shimashō.','我们|从|备份|恢复|吧。','Wǒmen cóng bèifèn huīfù ba.']]},
+ {id:'interview',name:'Phỏng vấn',after:'hr',rows:[
+  ['Tôi có 5 năm kinh nghiệm backend.','I|have|five|years|of|backend|experience.','У|меня|пять|лет|опыта|в|бэкенде.','U menyá pyat’ let ópyta v bekénde.','バックエンドの|経験が|五年|あります。','Bakkuendo no keiken ga gonen arimasu.','我|有|五年的|后端|经验。','Wǒ yǒu wǔ nián de hòuduān jīngyàn.'],
+  ['Điểm mạnh của tôi là giải quyết vấn đề.','My|strength|is|problem|solving.','Моя|сильная|сторона —|решение|проблем.','Moyá síl’naya storoná — reshénie problém.','私の|強みは|問題解決力|です。','Watashi no tsuyomi wa mondai kaiketsu-ryoku desu.','我的|优势|是|解决问题的|能力。','Wǒ de yōushì shì jiějué wèntí de nénglì.'],
+  ['Đội của anh/chị dùng công nghệ gì?','What|tech|stack|does|your|team|use?','Какой|стек|использует|ваша|команда?','Kakóy stek ispól’zuyet vásha kománda?','チームでは|どんな|技術を|使って|いますか。','Chīmu de wa donna gijutsu o tsukatte imasu ka.','你们|团队|用|什么|技术栈？','Nǐmen tuánduì yòng shénme jìshù zhàn?'],
+  ['Khi nào tôi có thể biết kết quả?','When|can|I|expect|to|hear|back?','Когда|я|смогу|узнать|результат?','Kogdá ya smogú uznát’ rezul’tát?','結果は|いつ頃|わかりますか。','Kekka wa itsugoro wakarimasu ka.','我|什么时候|能|知道|结果？','Wǒ shénme shíhou néng zhīdào jiéguǒ?']]}
+];
+
+/* ===== Xây kho mục học theo ngôn ngữ ===== */
+const ITEMS={};
+for(const L of COLS){
+  const k=COLS.indexOf(L), arr=[];
+  for(const tp of TOPICS){
+    tp.rows.forEach((r,i)=>arr.push({id:`w:${tp.id}:${i}`,type:'w',group:tp.id,vi:r[0],t:r[1+k*2],r:r[2+k*2],tokens:null}));
+    const sc=SCENES.find(s=>s.after===tp.id);
+    sc.rows.forEach((r,i)=>{
+      const raw = L==='en'? r[1] : r[2+(k-1)*2];
+      const rd  = L==='en'? '' : r[3+(k-1)*2];
+      const tokens=raw.split('|');
+      arr.push({id:`p:${sc.id}:${i}`,type:'p',group:sc.id,vi:r[0],t:tokens.join(LANGS[L].sep),r:rd,tokens});
+    });
+  }
+  ITEMS[L]=arr;
+}
+const byId=(L,id)=>ITEMS[L].find(x=>x.id===id);
+
+/* ===== Lưu trữ ===== */
+const KEY='techlingo.v1';
+const fresh=()=>({profile:null,cur:'en',prog:{},days:[],voices:{},rate:1});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const P=L=>(S.prog[L]||(S.prog[L]={cards:{},log:{}}));
+const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
+
+/* ===== Lặp lại ngắt quãng (SM-2 rút gọn) ===== */
+function grade(L,id,g){ // 0 quên · 1 khó · 2 ổn · 3 dễ
+  const p=P(L),d=today(),c=p.cards[id]||{ease:2.5,iv:0,reps:0,lapses:0};
+  const isNew=!p.cards[id];
+  if(g===0){c.reps=0;c.iv=0;c.lapses++;c.ease=Math.max(1.3,c.ease-.2);c.due=d+1}
+  else{
+    let iv = c.reps===0 ? (g===3?3:1) : c.reps===1 ? (g===1?2:g===3?5:3) : Math.round(c.iv*(g===1?1.2:g===3?c.ease*1.3:c.ease));
+    c.iv=Math.max(1,iv);c.reps++;c.ease=Math.min(3,Math.max(1.3,c.ease+(g===1?-.15:g===3?.15:0)));c.due=d+c.iv;
+  }
+  c.last=d;p.cards[id]=c;
+  const lg=p.log[d]||(p.log[d]={n:0,r:0});isNew?lg.n++:lg.r++;
+  if(!S.days.includes(d))S.days.push(d);
+  save();
+}
+const status=(L,id)=>{const c=P(L).cards[id];return !c?'':c.iv>=21?'m':'l'};
+function stats(L){
+  const p=P(L),d=today(),cards=Object.values(p.cards);
+  return{learned:cards.length,mastered:cards.filter(c=>c.iv>=21).length,due:cards.filter(c=>c.due<=d).length,
+    total:ITEMS[L].length,todayNew:(p.log[d]||{}).n||0,todayDone:((p.log[d]||{}).n||0)+((p.log[d]||{}).r||0)};
+}
+function streak(){
+  const set=new Set(S.days);let d=today();if(!set.has(d))d--;let n=0;while(set.has(d)){n++;d--}return n;
+}
+
+/* ===== Phát âm (giọng có sẵn trên máy) ===== */
+let VOICES=[];
+const loadVoices=()=>{try{VOICES=speechSynthesis.getVoices()}catch(e){VOICES=[]}};
+loadVoices();try{speechSynthesis.onvoiceschanged=()=>{loadVoices();if(view==='settings')render()}}catch(e){}
+const voicesFor=L=>VOICES.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(L));
+function speak(text,L=S.cur,slow=false){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang=LANGS[L].tts;
+    const vs=voicesFor(L);const v=vs.find(x=>x.name===S.voices[L])||vs.find(x=>/Google|Natural|Online/.test(x.name))||vs[0];
+    if(v)u.voice=v;u.rate=(S.rate||1)*(slow?.65:1);speechSynthesis.speak(u);
+  }catch(e){toast('Trình duyệt không phát được âm thanh')}
+}
+
+/* ===== Nhận giọng nói: SpeechRecognition (bản cài riêng) → dictation (trong Claude) ===== */
+let dict=null;
+try{window.claude?.use?.('dictation').then(d=>{dict=d}).catch(()=>{})}catch(e){}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(L,onText,onState){
+  if(SR){
+    try{
+      const r=new SR();r.lang=LANGS[L].tts;r.interimResults=false;r.maxAlternatives=3;
+      r.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);onText(alts)};
+      r.onerror=e=>{onState('err',e.error);};r.onend=()=>onState('idle');
+      r.start();onState('listening');return()=>r.stop();
+    }catch(e){}
+  }
+  if(dict){
+    let buf='';const offF=dict.onFinal(({text})=>{buf+=' '+text});
+    const offS=dict.onState(({state})=>{if(state==='idle'){if(buf.trim())onText([buf.trim()]);onState('idle');try{offF?.();offS?.()}catch(e){}}else onState(state)});
+    dict.start().catch(err=>onState('err',err?.code||'not_granted'));return()=>dict.stop();
+  }
+  onState('err','unsupported');return()=>{};
+}
+const norm=(s,L)=>{s=s.toLowerCase().replace(/[\p{P}\p{S}]/gu,' ').replace(/\s+/g,' ').trim();return LANGS[L].sep?s.split(' '):[...s.replace(/\s/g,'')]};
+function lcsMark(a,b){ // đánh dấu phần tử của a có xuất hiện theo thứ tự trong b
+  const m=a.length,n=b.length,T=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)T[i][j]=a[i]===b[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+  const hit=new Array(m).fill(false);let i=0,j=0;while(i<m&&j<n){if(a[i]===b[j]){hit[i]=true;i++;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}
+  return hit;
+}
+
+/* ===== Điều hướng ===== */
+const TABS=[['home','Tổng quan'],['learn','Học hôm nay'],['scenes','Tình huống'],['speak','Luyện nói'],['ai','Hội thoại AI'],['lib','Thư viện'],['script','Chữ viết'],['settings','Cài đặt']];
+let view='home';
+function go(v){view=v;if(v!=='learn')sess=null;render();scrollTo(0,0)}
+function renderChrome(){
+  const langs=(S.profile?.langs||COLS);
+  $('langs').innerHTML=langs.map(L=>`<button data-l="${L}" aria-pressed="${L===S.cur}"><span lang="${LANGS[L].html}">${LANGS[L].name}</span></button>`).join('');
+  $('tabs').innerHTML=TABS.map(([k,n])=>`<button data-v="${k}" ${k===view?'aria-current="page"':''}>${n}</button>`).join('');
+}
+$('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cur=b.dataset.l;save();sess=null;if(view==='learn')view='home';aiLog=[];render()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+const app=$('app');
+function render(){renderChrome();if(!S.profile)return onboard();(VIEWS[view]||VIEWS.home)()}
+
+/* ===== Onboarding ===== */
+function onboard(){
+  const d=$('dlg');
+  d.innerHTML=`<form method="dialog" id="ob"><h2>Thiết lập TechLingo</h2><p class="mute small">Dữ liệu chỉ lưu trong trình duyệt này.</p>
+  <label class="f" for="obN">Tên gọi</label><input id="obN" required maxlength="30">
+  <label class="f" for="obR">Vai trò</label><select id="obR">${['Developer','QA / Tester','DevOps / SRE','Product / PM','HR / Vận hành','Data / AI','Designer'].map(x=>`<option>${x}</option>`).join('')}</select>
+  <label class="f">Ngôn ngữ muốn học</label><div class="chk">${COLS.map(L=>`<label><input type="checkbox" value="${L}" ${L==='en'?'checked':''}> <span lang="${LANGS[L].html}">${LANGS[L].name}</span></label>`).join('')}</div>
+  <label class="f" for="obK">Mục mới mỗi ngày (mỗi ngôn ngữ)</label><select id="obK">${[5,8,12,15].map(x=>`<option ${x===8?'selected':''}>${x}</option>`).join('')}</select>
+  <div class="row" style="margin-top:18px"><button class="pri" type="submit">Bắt đầu</button></div></form>`;
+  d.showModal();
+  $('ob').onsubmit=e=>{
+    e.preventDefault();const langs=[...d.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);
+    if(!langs.length){toast('Chọn ít nhất một ngôn ngữ');return}
+    S.profile={name:$('obN').value.trim()||'bạn',role:$('obR').value,langs,newPerDay:+$('obK').value};S.cur=langs[0];save();d.close();render();
+  };
+  d.oncancel=e=>e.preventDefault();
+}
+
+const VIEWS={};
+/* ===== Tổng quan ===== */
+VIEWS.home=()=>{
+  const L=S.cur,st=stats(L),goal=S.profile.newPerDay,left=Math.max(0,goal-st.todayNew);
+  const groups=[...TOPICS.map(t=>({id:t.id,name:t.name,kind:'Từ vựng'})),...SCENES.map(s=>({id:s.id,name:s.name,kind:'Mẫu câu'}))];
+  app.innerHTML=`<section class="hero">
+   <div><p class="mute">Chào ${esc(S.profile.name)} · ${esc(S.profile.role)}</p>
+    <h1>Hôm nay học <b lang="${LANGS[L].html}">${LANGS[L].name}</b></h1>
+    <p class="mute">${st.due} mục đến hạn ôn, ${Math.min(left,st.total-st.learned)} mục mới đang chờ.</p>
+    <div class="row"><button class="pri" id="start">Bắt đầu phiên học</button><button class="ghost" style="color:#fff;border-color:#2a5180" data-go="ai">Hội thoại với AI</button></div></div>
+   <div class="stat">
+    <div><b>${st.due}</b><span>Đến hạn ôn</span></div>
+    <div><b>${st.learned}/${st.total}</b><span>Đã học</span></div>
+    <div><b>${st.mastered}</b><span>Nhớ chắc (≥ 21 ngày)</span></div>
+    <div><b>${streak()}</b><span>Chuỗi ngày học</span></div>
+    <div style="grid-column:1/-1"><span>Mục tiêu mục mới hôm nay: ${st.todayNew}/${goal}</span><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,st.todayNew/goal*100)}%"></i></div></div>
+   </div></section>
+   <h2 style="margin-top:28px">Lộ trình</h2><p class="mute">Từ vựng theo chủ đề xen kẽ với mẫu câu dùng ngay trong công việc.</p>
+   <div class="grid">${groups.map(g=>{const its=ITEMS[L].filter(i=>i.group===g.id),n=its.filter(i=>P(L).cards[i.id]).length;
+     return`<div class="card"><p class="mute small">${g.kind}</p><h3>${g.name}</h3><div class="bar"><i style="width:${n/its.length*100}%"></i></div><p class="small mute">${n}/${its.length}</p></div>`}).join('')}</div>`;
+  $('start').onclick=()=>{view='learn';sess=null;render()};
+  app.querySelector('[data-go]').onclick=e=>go(e.target.dataset.go);
+};
+
+/* ===== Phiên học ===== */
+let sess=null;
+function buildSession(L){
+  const p=P(L),d=today(),st=stats(L);
+  const due=ITEMS[L].filter(i=>p.cards[i.id]&&p.cards[i.id].due<=d).sort((a,b)=>p.cards[a.id].due-p.cards[b.id].due).slice(0,40);
+  const nw=ITEMS[L].filter(i=>!p.cards[i.id]).slice(0,Math.max(0,S.profile.newPerDay-st.todayNew));
+  const q=[];const a=due.map(i=>({id:i.id,k:'review'})),b=nw.map(i=>({id:i.id,k:'intro'}));
+  while(a.length||b.length){if(b.length)q.push(b.shift());if(a.length)q.push(a.shift());if(a.length)q.push(a.shift())}
+  return{L,q,i:0,ok:0,bad:0,retried:new Set(),total:q.length};
+}
+function pickType(it,k,L){
+  const canListen=voicesFor(L).length>0;
+  if(k==='test')return it.type==='w'?'mcMeaning':'order';
+  if(k==='retry')return it.type==='w'?'mcTerm':'order';
+  const pool=it.type==='w'?['mcMeaning','mcTerm','flash',...(canListen?['listen']:[])]:['order','mcMeaning','flash',...(canListen?['listen']:[])];
+  return pool[Math.random()*pool.length|0];
+}
+VIEWS.learn=()=>{
+  if(!sess||sess.L!==S.cur)sess=buildSession(S.cur);
+  const s=sess,L=s.L,lh=LANGS[L].html;
+  if(s.i>=s.q.length){
+    app.innerHTML=`<div class="stage card" style="text-align:center;padding:40px 20px">${s.total?`<h2>Xong phiên học</h2><p class="mute">${s.ok} câu đúng · ${s.bad} câu sai · chuỗi ${streak()} ngày</p>`:`<h2>Hôm nay đã học đủ</h2><p class="mute">Không còn mục đến hạn và đã đạt mục tiêu mục mới. Có thể luyện Tình huống hoặc Hội thoại AI.</p>`}
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="pri" data-go="home">Về tổng quan</button><button data-go="ai">Hội thoại AI</button><button data-go="speak">Luyện nói</button></div></div>`;
+    app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));return;
+  }
+  const cur=s.q[s.i],it=byId(L,cur.id);
+  const head=`<div class="prog"><button class="ghost" data-go="home" aria-label="Thoát">✕</button><div class="bar"><i style="width:${s.i/s.q.length*100}%"></i></div><span class="small mute">${s.i}/${s.q.length}</span></div>`;
+  const next=()=>{s.i++;render()};
+  const say=(t=it.t,slow)=>speak(t,L,slow);
+  const termBlock=`<div class="term" lang="${lh}">${esc(it.t)}</div>${it.r?`<div class="read">${esc(it.r)}</div>`:''}`;
+  const bindCommon=()=>{app.querySelector('[data-go]').onclick=()=>go('home');app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(it.t,b.dataset.say==='slow'))};
+  const sayBtns=`<button data-say="n">Nghe</button><button data-say="slow">Nghe chậm</button>`;
+
+  if(cur.k==='intro'){
+    app.innerHTML=`<div class="stage">${head}<div class="card"><p class="mute small">Mục mới · ${it.type==='w'?'từ vựng':'mẫu câu'}</p>${termBlock}<p style="font-size:20px">${esc(it.vi)}</p>
+      <div class="row">${sayBtns}</div><div class="row" style="margin-top:18px"><button class="pri" id="nx">Đã nắm, kiểm tra sau <kbd>↵</kbd></button></div></div></div>`;
+    bindCommon();say();
+    $('nx').onclick=()=>{s.q.splice(Math.min(s.q.length,s.i+3),0,{id:it.id,k:'test'});next()};
+    keyH=e=>{if(e.key==='Enter')$('nx').click()};return;
+  }
+  const type=pickType(it,cur.k,L);
+  const others=shuffle(ITEMS[L].filter(x=>x.type===it.type&&x.id!==it.id)).sort((a,b)=>(b.group===it.group)-(a.group===it.group)).slice(0,3);
+  const answer=(correct)=>{
+    if(cur.k==='retry'){}
+    else if(correct){grade(L,it.id,cur.k==='test'?2:2);s.ok++}
+    else{grade(L,it.id,0);s.bad++;if(!s.retried.has(it.id)){s.retried.add(it.id);s.q.splice(Math.min(s.q.length,s.i+4),0,{id:it.id,k:'retry'})}}
+    const fb=document.createElement('div');fb.className='fb';
+    fb.innerHTML=`${correct?'<b>Đúng.</b>':'<b>Chưa đúng.</b>'} <span lang="${lh}">${esc(it.t)}</span>${it.r?` · <span class="mute">${esc(it.r)}</span>`:''} — ${esc(it.vi)}<div class="row" style="margin-top:10px"><button class="pri" id="nx">Tiếp <kbd>↵</kbd></button></div>`;
+    app.querySelector('.card').append(fb);$('nx').onclick=next;$('nx').focus();say();
+    keyH=e=>{if(e.key==='Enter'){e.preventDefault();next()}};
+  };
+  const mc=(prompt,opts,isTerm)=>{
+    app.innerHTML=`<div class="stage">${head}<div class="card">${prompt}<div class="opts">${opts.map((o,i)=>`<button data-i="${i}"><kbd>${i+1}</kbd><span ${isTerm?`lang="${lh}"`:''}>${esc(isTerm?o.t:o.vi)}</span></button>`).join('')}</div></div></div>`;
+    bindCommon();
+    let done=false;const pick=i=>{if(done)return;done=true;const bs=app.querySelectorAll('.opts button');
+      bs.forEach((b,j)=>{if(opts[j].id===it.id)b.classList.add('ok');else if(j===i)b.classList.add('no')});answer(opts[i].id===it.id)};
+    app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+    keyH=e=>{const n=+e.key;if(n>=1&&n<=opts.length)pick(n-1)};
+  };
+  const opts=shuffle([it,...others]);
+  if(type==='mcMeaning'){mc(`<p class="mute small">Chọn nghĩa đúng</p>${termBlock}<div class="row">${sayBtns}</div>`,opts,false);if(Math.random()<.5)say();return}
+  if(type==='mcTerm'){mc(`<p class="mute small">Chọn cách nói đúng</p><div class="term" style="font-size:30px">${esc(it.vi)}</div>`,opts,true);return}
+  if(type==='listen'){mc(`<p class="mute small">Nghe rồi chọn</p><div class="row">${sayBtns}</div>`,opts,true);say();return}
+  if(type==='flash'){
+    app.innerHTML=`<div class="stage">${head}<div class="card"><p class="mute small">Tự kiểm tra: nhớ nghĩa rồi lật thẻ</p>${termBlock}<div class="row">${sayBtns}</div>
+     <div id="back" hidden><p style="font-size:20px;margin-top:14px">${esc(it.vi)}</p><div class="grades">${[['Quên',0,'mai'],['Khó',1,''],['Ổn',2,''],['Dễ',3,'']].map(([n,g])=>`<button data-g="${g}">${n}<small>phím ${g+1}</small></button>`).join('')}</div></div>
+     <div class="row" style="margin-top:14px" id="flipRow"><button class="pri" id="flip">Lật thẻ <kbd>Space</kbd></button></div></div></div>`;
+    bindCommon();say();
+    const flip=()=>{$('back').hidden=false;$('flipRow').hidden=true};$('flip').onclick=flip;
+    const gr=g=>{if($('back').hidden)return;if(cur.k!=='retry'){grade(L,it.id,g);g?s.ok++:s.bad++}next()};
+    app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gr(+b.dataset.g));
+    keyH=e=>{if(e.key===' '){e.preventDefault();flip()}const n=+e.key;if(n>=1&&n<=4)gr(n-1)};return;
+  }
+  if(type==='order'){
+    const toks=it.tokens.map((t,i)=>({t,i}));let pool=shuffle(toks);if(toks.length>1&&pool.every((x,i)=>x.i===i))pool=pool.reverse();let built=[];
+    app.innerHTML=`<div class="stage">${head}<div class="card"><p class="mute small">Xếp thành câu</p><div class="term" style="font-size:24px">${esc(it.vi)}</div>
+     <div class="tiles" id="built" lang="${lh}" aria-label="Câu đang xếp"></div><div class="tiles" id="pool" lang="${lh}" style="border-style:solid"></div>
+     <div class="row"><button class="pri" id="chk">Kiểm tra</button><button id="clr">Làm lại</button></div></div></div>`;
+    bindCommon();
+    const draw=()=>{$('built').innerHTML=built.map((x,j)=>`<button data-b="${j}">${esc(x.t)}</button>`).join('');$('pool').innerHTML=pool.map((x,j)=>`<button data-p="${j}">${esc(x.t)}</button>`).join('')};
+    draw();
+    $('pool').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;built.push(pool.splice(+b.dataset.p,1)[0]);draw()};
+    $('built').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;pool.push(built.splice(+b.dataset.b,1)[0]);draw()};
+    $('clr').onclick=()=>{pool=pool.concat(built);built=[];draw()};
+    $('chk').onclick=()=>{if(built.length<toks.length){toast('Chưa dùng hết các cụm');return}
+      $('chk').disabled=true;$('clr').disabled=true;answer(built.map(x=>x.t).join('|')===it.tokens.join('|'))};
+    keyH=null;return;
+  }
+};
+let keyH=null;
+addEventListener('keydown',e=>{if(view!=='learn'||!keyH||e.target.matches('input,textarea,select'))return;if($('dlg').open)return;keyH(e)});
+
+/* ===== Tình huống ===== */
+let sceneSel='standup';
+VIEWS.scenes=()=>{
+  const L=S.cur,lh=LANGS[L].html,sc=SCENES.find(x=>x.id===sceneSel),its=ITEMS[L].filter(i=>i.group===sc.id);
+  app.innerHTML=`<h1>Tình huống công việc</h1><p class="mute">Nghe cả đoạn, đọc đuổi theo (shadowing), rồi tự nói lại không nhìn chữ.</p>
+   <div class="row" style="margin:12px 0">${SCENES.map(x=>`<button data-sc="${x.id}" ${x.id===sceneSel?'class="pri"':''}>${x.name}</button>`).join('')}</div>
+   <div class="row" style="margin-bottom:12px"><button id="all">Nghe cả đoạn</button><button id="shadow">Shadowing: mỗi câu 2 lần</button><button id="stop" class="ghost">Dừng</button></div>
+   <div class="lst">${its.map(i=>`<div class="item"><div><div class="t" lang="${lh}"><span class="dot ${status(L,i.id)}"></span>${esc(i.t)}</div>${i.r?`<div class="mute small">${esc(i.r)}</div>`:''}<div class="small">${esc(i.vi)}</div></div>
+     <div class="row"><button data-s="${i.id}" aria-label="Nghe">Nghe</button><button data-k="${i.id}">Nói</button></div></div>`).join('')}</div>`;
+  app.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{sceneSel=b.dataset.sc;render()});
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>speak(byId(L,b.dataset.s).t,L));
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{speakTarget=b.dataset.k;go('speak')});
+  let stop=false;
+  const play=async rep=>{stop=false;for(const i of its){for(let r=0;r<rep;r++){if(stop)return;await new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(i.t);u.lang=LANGS[L].tts;const v=voicesFor(L).find(x=>x.name===S.voices[L])||voicesFor(L)[0];if(v)u.voice=v;u.rate=S.rate||1;u.onend=u.onerror=res;speechSynthesis.speak(u)}catch(e){res()}});
+    await new Promise(r=>setTimeout(r,rep>1?i.t.length*90+1200:500))}}};
+  $('all').onclick=()=>play(1);$('shadow').onclick=()=>play(2);$('stop').onclick=()=>{stop=true;try{speechSynthesis.cancel()}catch(e){}};
+};
+
+/* ===== Luyện nói ===== */
+let speakTarget=null;
+VIEWS.speak=()=>{
+  const L=S.cur,lh=LANGS[L].html;
+  const pool=ITEMS[L].filter(i=>i.type==='p');
+  if(!speakTarget||!byId(L,speakTarget))speakTarget=pool[0].id;
+  const it=byId(L,speakTarget);
+  const can=!!SR||!!dict;
+  app.innerHTML=`<h1>Luyện nói</h1><p class="mute">Nghe mẫu, nói lại, app so khớp từng ${LANGS[L].sep?'từ':'chữ'} với câu chuẩn.</p>
+   <label class="f" for="sel">Câu luyện</label><select id="sel">${SCENES.map(sc=>`<optgroup label="${sc.name}">${pool.filter(p=>p.group===sc.id).map(p=>`<option value="${p.id}" ${p.id===it.id?'selected':''}>${esc(p.vi)}</option>`).join('')}</optgroup>`).join('')}</select>
+   <div class="card" style="margin-top:14px"><div class="term" style="font-size:clamp(26px,5vw,40px)" lang="${lh}" id="tgt">${esc(it.t)}</div>${it.r?`<div class="read">${esc(it.r)}</div>`:''}<p>${esc(it.vi)}</p>
+    <div class="row"><button id="ls">Nghe mẫu</button><button id="lsS">Nghe chậm</button><button class="pri" id="mic" ${can?'':'disabled'}>Bấm để nói</button></div>
+    <div id="res" class="fb" hidden></div>
+    ${can?'':`<p class="small mute" style="margin-top:12px">Trình duyệt hoặc khung xem này không cho dùng micro. Mở bản cài riêng (GitHub Pages hoặc localhost) bằng Chrome/Edge để được chấm.</p>`}
+    ${!SR&&dict&&L!=='en'?`<p class="small mute" style="margin-top:12px">Trong Claude, nhận giọng có thể ưu tiên tiếng Anh; bản cài riêng trên Chrome/Edge nhận đúng ${LANGS[L].tts}.</p>`:''}</div>`;
+  $('sel').onchange=e=>{speakTarget=e.target.value;render()};
+  $('ls').onclick=()=>speak(it.t,L);$('lsS').onclick=()=>speak(it.t,L,true);
+  let stopFn=null;
+  $('mic').onclick=()=>{
+    if(stopFn){stopFn();return}
+    stopFn=listen(L,alts=>{
+      const target=norm(it.t,L);let best=null;
+      for(const a of alts){const said=norm(a,L),hit=lcsMark(target,said),sc=hit.filter(Boolean).length/target.length;if(!best||sc>best.sc)best={a,hit,sc}}
+      const pct=Math.round(best.sc*100),stars=pct>=90?3:pct>=70?2:pct>=40?1:0;
+      const r=$('res');r.hidden=false;
+      r.innerHTML=`<b>${pct}%</b> · ${'★'.repeat(stars)}${'☆'.repeat(3-stars)}<div class="diff term" style="font-size:24px" lang="${lh}">${target.map((t,i)=>`<span class="${best.hit[i]?'y':'n'}">${esc(t)}</span>`).join(LANGS[L].sep)}</div><p class="small mute">Máy nghe được: <span lang="${lh}">${esc(best.a)}</span></p>
+       <p class="small">${pct>=90?'Rất tốt.':'Phần tô đỏ là chỗ máy chưa nghe ra. Nghe chậm phần đó rồi thử lại.'}${L==='ja'?' Tiếng Nhật: máy có thể trả về kana thay vì kanji, nên điểm có thể thấp hơn thực tế.':''}</p>`;
+    },(st,why)=>{const b=$('mic');if(!b)return;if(st==='listening'){b.textContent='Đang nghe… bấm để dừng'}else{b.textContent='Bấm để nói';stopFn=null;if(st==='err'&&why!=='no-speech'&&why!=='aborted')toast('Không dùng được micro: '+why)}});
+  };
+};
+
+/* ===== Hội thoại AI (Claude đóng vai đồng nghiệp) ===== */
+let aiLog=[],aiScene='standup',sampler=null,aiBusy=false;
+try{window.claude?.use?.('sample').then(s=>{sampler=s;if(view==='ai')render()}).catch(()=>{})}catch(e){}
+const ROLES={standup:'a scrum master running the daily standup',review:'a senior engineer reviewing the learner’s pull request',mail:'a colleague chatting on Slack about scheduling and documents',incident:'an on-call SRE handling a production outage with the learner',interview:'an interviewer for a software engineering role'};
+VIEWS.ai=()=>{
+  const L=S.cur,lh=LANGS[L].html;
+  app.innerHTML=`<h1>Hội thoại với AI</h1><p class="mute">Claude đóng vai đồng nghiệp nói ${LANGS[L].name}, trả lời ngắn, kèm phiên âm, nghĩa tiếng Việt và sửa câu của bạn.</p>
+   <div class="row" style="margin:12px 0">${SCENES.map(x=>`<button data-sc="${x.id}" ${x.id===aiScene?'class="pri"':''}>${x.name}</button>`).join('')}</div>
+   ${sampler?'':`<div class="card"><p>Phần này cần chạy trong Claude (trang artifact) để gọi được AI. Ở bản cài riêng, có thể nối với API của Claude qua máy chủ riêng — xem ghi chú trong mã nguồn.</p></div>`}
+   <div class="chat" id="chat"></div>
+   <form id="aiF" class="row" ${sampler?'':'hidden'}><textarea id="aiIn" rows="2" style="flex:1 1 260px" placeholder="Gõ bằng ${LANGS[L].name}, hoặc tiếng Việt nếu bí từ"></textarea><button class="pri" type="submit" id="aiSend">Gửi</button><button type="button" id="aiNew">Bắt đầu lại</button></form>`;
+  const drawChat=()=>{$('chat').innerHTML=aiLog.map(m=>m.role==='user'?`<div class="msg me">${esc(m.content)}</div>`:
+    `<div class="msg"><div lang="${lh}" style="font-size:19px">${esc(m.data.reply)}</div>${m.data.reading?`<div class="r">${esc(m.data.reading)}</div>`:''}<div class="v">${esc(m.data.vi)}</div>${m.data.feedback?`<div class="v"><b>Góp ý:</b> ${esc(m.data.feedback)}</div>`:''}<div class="row" style="margin-top:6px"><button data-say="${aiLog.indexOf(m)}">Nghe</button></div></div>`).join('')+(aiBusy?'<div class="msg mute">Đang trả lời…</div>':'');
+    $('chat').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(aiLog[+b.dataset.say].data.reply,L))};
+  drawChat();
+  app.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{aiScene=b.dataset.sc;aiLog=[];render()});
+  if(!sampler)return;
+  const ask=async(userText)=>{
+    if(aiBusy)return;aiBusy=true;
+    if(userText)aiLog.push({role:'user',content:userText});drawChat();
+    const sys=`You are role-playing ${ROLES[aiScene]} in a tech company. The learner is a Vietnamese ${S.profile.role} learning ${LANGS[L].name} (${L}). Speak ONLY ${LANGS[L].name} in "reply", 1–2 short sentences at beginner-to-intermediate level, workplace-natural, and end with a question or prompt so the learner must answer. "reading": ${L==='en'?'empty string':L==='ru'?'Latin transliteration':L==='ja'?'romaji':'pinyin with tone marks'} of reply. "vi": Vietnamese translation of reply. "feedback": in Vietnamese, one or two sentences correcting the learner's last message (grammar, word choice, politeness) and giving the corrected version in ${LANGS[L].name}; empty if there is no learner message yet or it was correct. If the learner wrote Vietnamese, give them the ${LANGS[L].name} way to say it in feedback.
+Return JSON only: {"reply":"","reading":"","vi":"","feedback":""}`;
+    const transcript=aiLog.map(m=>m.role==='user'?`Learner: ${m.content}`:`You: ${m.data.reply}`).join('\n')||'(Conversation not started. Open the scene with your first line.)';
+    try{
+      const out=await sampler.json(`${sys}\n\nConversation so far:\n${transcript}`,{modelTier:'quick',cache:false});
+      aiLog.push({role:'assistant',data:{reply:String(out.reply||''),reading:String(out.reading||''),vi:String(out.vi||''),feedback:String(out.feedback||'')}});
+    }catch(e){toast(e?.code==='rate_limited'?'AI đang bận, thử lại sau ít phút':e?.code==='not_granted'?'Chưa cho phép gọi AI':'Không gọi được AI');if(userText)aiLog.pop()}
+    aiBusy=false;drawChat();const last=aiLog[aiLog.length-1];if(last?.role==='assistant')speak(last.data.reply,L);
+  };
+  $('aiF').onsubmit=e=>{e.preventDefault();const v=$('aiIn').value.trim();if(!v)return;$('aiIn').value='';ask(v)};
+  $('aiIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('aiF').requestSubmit()}};
+  $('aiNew').onclick=()=>{aiLog=[];ask(null)};
+  if(!aiLog.length){const b=document.createElement('button');b.className='pri';b.textContent='Mở đầu cuộc hội thoại';b.onclick=()=>{b.remove();ask(null)};$('chat').append(b)}
+};
+
+/* ===== Thư viện ===== */
+let libQ='';
+VIEWS.lib=()=>{
+  const L=S.cur,lh=LANGS[L].html;
+  app.innerHTML=`<h1>Thư viện</h1><p class="mute"><span class="dot"></span>chưa học <span class="dot l"></span>đang học <span class="dot m"></span>nhớ chắc</p>
+   <input id="q" type="search" placeholder="Tìm theo tiếng Việt, từ gốc hoặc phiên âm" value="${esc(libQ)}"><div id="res"></div>`;
+  const draw=()=>{const q=libQ.toLowerCase();
+    const groups=[...TOPICS.map(t=>[t.id,t.name]),...SCENES.map(s=>[s.id,'Mẫu câu · '+s.name])];
+    $('res').innerHTML=groups.map(([g,n])=>{const its=ITEMS[L].filter(i=>i.group===g&&(!q||(i.vi+' '+i.t+' '+i.r).toLowerCase().includes(q)));
+      return its.length?`<h3 style="margin-top:20px">${n}</h3><div class="lst">${its.map(i=>`<div class="item"><div><div class="t" lang="${lh}"><span class="dot ${status(L,i.id)}"></span>${esc(i.t)}</div><div class="mute small">${esc(i.r)}</div><div class="small">${esc(i.vi)}</div></div><button data-s="${i.id}">Nghe</button></div>`).join('')}</div>`:''}).join('')||'<p class="mute">Không có kết quả.</p>';
+    $('res').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>speak(byId(L,b.dataset.s).t,L))};
+  draw();$('q').oninput=e=>{libQ=e.target.value;draw()};
+};
+
+/* ===== Chữ viết ===== */
+const KATA='ア a,イ i,ウ u,エ e,オ o,カ ka,キ ki,ク ku,ケ ke,コ ko,サ sa,シ shi,ス su,セ se,ソ so,タ ta,チ chi,ツ tsu,テ te,ト to,ナ na,ニ ni,ヌ nu,ネ ne,ノ no,ハ ha,ヒ hi,フ fu,ヘ he,ホ ho,マ ma,ミ mi,ム mu,メ me,モ mo,ヤ ya,,ユ yu,,ヨ yo,ラ ra,リ ri,ル ru,レ re,ロ ro,ワ wa,,,,ヲ wo,ン n';
+const HIRA='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもや　ゆ　よらりるれろわ　　　をん';
+const CYR='А a,Б b,В v,Г g,Д d,Е ye,Ё yo,Ж zh,З z,И i,Й y,К k,Л l,М m,Н n,О o,П p,Р r,С s,Т t,У u,Ф f,Х kh,Ц ts,Ч ch,Ш sh,Щ shch,Ъ dấu cứng,Ы ư,Ь dấu mềm,Э e,Ю yu,Я ya';
+VIEWS.script=()=>{
+  const L=S.cur;let h='';
+  if(L==='ja'){
+    const k=KATA.split(','),hi=[...HIRA];
+    h=`<h1>Katakana trước, rồi Hiragana</h1><p class="mute">Từ vựng IT tiếng Nhật phần lớn viết bằng katakana (サーバー, データ, テスト). Thuộc bảng này là đọc được nửa số từ chuyên ngành. Chữ nhỏ bên dưới là hiragana tương ứng. Bấm để nghe.</p>
+     <div class="kana" lang="ja">${k.map((x,i)=>x?`<button data-say="${x.split(' ')[0]}"><b>${x.split(' ')[0]}</b><small>${x.split(' ')[1]} · ${hi[i]}</small></button>`:'<span></span>').join('')}</div>
+     <div class="card" style="margin-top:16px"><h3>Hai ký hiệu hay gặp trong từ IT</h3><p><b lang="ja">ー</b> kéo dài nguyên âm: サーバー = sā-bā. <b lang="ja">ッ</b> nhỏ là ngắt, gấp đôi phụ âm sau: バックアップ = bak-ku-ap-pu.</p></div>`;
+  }else if(L==='ru'){
+    h=`<h1>Bảng chữ Kirin (33 chữ)</h1><p class="mute">Nhiều từ IT tiếng Nga mượn tiếng Anh (сервер, файл, тест), nên đọc được chữ là đoán được nghĩa. Bấm để nghe.</p>
+     <div class="kana cyr" lang="ru">${CYR.split(',').map(x=>{const[c,...r]=x.split(' ');return`<button data-say="${c}"><b>${c}${c.toLowerCase()}</b><small>${r.join(' ')}</small></button>`}).join('')}</div>
+     <div class="card" style="margin-top:16px"><h3>Trọng âm</h3><p>Phiên âm trong app đánh dấu trọng âm (á, é…). Nguyên âm không nhấn thường đọc nhẹ đi: <b>о</b> không nhấn nghe gần như <b>a</b> — хорошо́ đọc “kha-ra-SHÓ”.</p></div>`;
+  }else if(L==='zh'){
+    const t=[['mā','妈','thanh 1: cao, đều'],['má','麻','thanh 2: đi lên'],['mǎ','马','thanh 3: xuống rồi lên'],['mà','骂','thanh 4: rơi mạnh'],['ma','吗','thanh nhẹ']];
+    h=`<h1>Bốn thanh điệu</h1><p class="mute">Cùng âm “ma”, khác thanh là khác nghĩa. Pinyin trong app luôn có dấu thanh. Bấm để nghe.</p>
+     <div class="kana" lang="zh-CN">${t.map(([p,c,d])=>`<button data-say="${c}"><b>${c}</b><small>${p}</small><small>${d}</small></button>`).join('')}</div>
+     <div class="card" style="margin-top:16px"><h3>Biến điệu cần nhớ</h3><p>Hai thanh 3 đứng liền nhau, thanh đầu đọc thành thanh 2: 你好 nǐ hǎo → “ní hǎo”. 一 và 不 cũng đổi thanh theo chữ sau: 一个 yí ge, 不是 bú shì. Người Việt có lợi thế vì đã quen thanh điệu — nhiều từ Hán Việt gần nghĩa: 数据 số cứ, 安全 an toàn, 经验 kinh nghiệm.</p></div>`;
+  }else{
+    const w=[['think','/θ/ – lưỡi giữa hai răng, thổi hơi'],['this','/ð/ – như /θ/ nhưng rung dây thanh'],['ship','/ʃ/ – khác /s/ trong “sip”'],['deployed','âm cuối /d/ – người Việt hay nuốt'],['tests','cụm cuối /sts/ – đọc đủ'],['security','trọng âm ở âm 2: se-CU-ri-ty']];
+    h=`<h1>Những âm người Việt hay sai</h1><p class="mute">IPA trong app có dấu ˈ trước âm tiết nhấn. Bấm để nghe.</p>
+     <div class="lst">${w.map(([x,d])=>`<div class="item"><div><div class="t" lang="en">${x}</div><div class="small mute">${d}</div></div><button data-say="${x}">Nghe</button></div>`).join('')}</div>`;
+  }
+  app.innerHTML=h;app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,L,true));
+};
+
+/* ===== Cài đặt ===== */
+VIEWS.settings=()=>{
+  const pr=S.profile;
+  app.innerHTML=`<h1>Cài đặt</h1><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
+   <div class="card"><h3>Hồ sơ</h3><label class="f" for="sN">Tên</label><input id="sN" value="${esc(pr.name)}" maxlength="30">
+    <label class="f">Ngôn ngữ đang học</label><div class="chk">${COLS.map(L=>`<label><input type="checkbox" value="${L}" ${pr.langs.includes(L)?'checked':''}> <span lang="${LANGS[L].html}">${LANGS[L].name}</span></label>`).join('')}</div>
+    <label class="f" for="sK">Mục mới mỗi ngày</label><select id="sK">${[5,8,12,15,20].map(x=>`<option ${x===pr.newPerDay?'selected':''}>${x}</option>`).join('')}</select>
+    <label class="f" for="sR">Tốc độ đọc: <span id="rv">${S.rate}</span></label><input id="sR" type="range" min=".6" max="1.3" step=".05" value="${S.rate}">
+    <div class="row" style="margin-top:14px"><button class="pri" id="sSave">Lưu</button></div></div>
+   <div class="card"><h3>Giọng đọc</h3><p class="small mute">Dùng giọng có sẵn trên máy. Nếu một ngôn ngữ không có giọng, cài thêm gói giọng trong cài đặt ngôn ngữ của Windows/macOS/Android, hoặc dùng Chrome/Edge.</p>
+    ${COLS.map(L=>{const vs=voicesFor(L);return`<label class="f">${LANGS[L].name}</label>${vs.length?`<select data-v="${L}">${vs.map(v=>`<option ${v.name===S.voices[L]?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:`<p class="small" style="color:var(--bad)">Máy chưa có giọng ${LANGS[L].tts}</p>`}`}).join('')}</div>
+   <div class="card"><h3>Sao lưu & khôi phục</h3><p class="small mute">Tiến độ nằm trong trình duyệt này. Sao chép mã để chuyển sang máy khác.</p>
+    <div class="row"><button id="cp">Sao chép mã sao lưu</button></div>
+    <label class="f" for="imp">Dán mã để khôi phục</label><textarea id="imp" rows="3"></textarea><div class="row" style="margin-top:8px"><button id="doImp">Khôi phục</button></div>
+    <h3 style="margin-top:18px">Xoá tiến độ</h3><div class="row"><button id="rst">Xoá tiến độ ${LANGS[S.cur].name}</button></div></div></div>`;
+  $('sR').oninput=e=>$('rv').textContent=e.target.value;
+  $('sSave').onclick=()=>{const langs=[...app.querySelectorAll('.chk input:checked')].map(x=>x.value);if(!langs.length){toast('Chọn ít nhất một ngôn ngữ');return}
+    pr.name=$('sN').value.trim()||pr.name;pr.langs=langs;pr.newPerDay=+$('sK').value;S.rate=+$('sR').value;if(!langs.includes(S.cur))S.cur=langs[0];save();toast('Đã lưu');render()};
+  app.querySelectorAll('[data-v]').forEach(s=>s.onchange=()=>{S.voices[s.dataset.v]=s.value;save();speak(ITEMS[s.dataset.v][0].t,s.dataset.v)});
+  $('cp').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(code);toast('Đã sao chép')}catch(e){$('imp').value=code;$('imp').select();toast('Không sao chép tự động được — mã đã hiện trong ô, hãy tự sao chép')}};
+  $('doImp').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));if(!o.prog)throw 0;S=Object.assign(fresh(),o);save();toast('Đã khôi phục');render()}catch(e){toast('Mã không hợp lệ')}};
+  $('rst').onclick=()=>{const d=$('dlg');d.oncancel=null;d.innerHTML=`<h2>Xoá tiến độ ${LANGS[S.cur].name}?</h2><p>Mọi thẻ đã học và lịch ôn của ngôn ngữ này sẽ mất, không hoàn tác được.</p><div class="row"><button class="pri" id="y">Xoá</button><button id="n">Huỷ</button></div>`;d.showModal();
+    $('y').onclick=()=>{delete S.prog[S.cur];save();d.close();toast('Đã xoá');render()};$('n').onclick=()=>d.close()};
+};
+
+render();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+}
+</script>
+</body>
+</html>
